@@ -24,7 +24,7 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v16"), 'Service worker cache version was not bumped');
+check(sw.includes("book-studio-v17"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
 check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
