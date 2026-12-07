@@ -1,0 +1,93 @@
+/* BOOK STUDIO — modular AI provider hub (bring-your-own-key; keys stay in sessionStorage) */
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='book_ai_hub_v1';
+const providers={
+ gemini:{label:'Gemini',kind:'text',free:'نص: تتوفر مستويات مجانية محدودة لبعض النماذج؛ راجع حدود حسابك.',keyLabel:'مفتاح Google AI Studio',model:'gemini-2.5-flash'},
+ openrouter:{label:'OpenRouter Free',kind:'text',free:'النماذج المجانية محدودة بالطلبات والتوفر؛ اختر openrouter/free.',keyLabel:'مفتاح OpenRouter',model:'openrouter/free'},
+ pollinations:{label:'Pollinations',kind:'both',free:'يتطلب مفتاحًا؛ الإتاحة والحدود والنماذج قد تتغير.',keyLabel:'مفتاح Pollinations Pay المؤقت (sk_)',model:'openai/gpt-5.4-nano'},
+ custom:{label:'مزود متوافق مع OpenAI',kind:'text',free:'قد يكون مجانيًا أو مدفوعًا حسب المزود.',keyLabel:'مفتاح المزود',model:''}
+};
+const state=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||'{}')}catch{return {}}};
+const save=(v)=>sessionStorage.setItem(KEY,JSON.stringify(v));
+function mount(){
+ const editor=$('#view-editor');if(!editor||$('#aiProviderHub'))return;
+ const host=document.createElement('section');host.id='aiProviderHub';host.className='panel ai-provider-hub';
+ host.innerHTML=`
+ <div class="panel-head"><div><h3>🧠 مركز الذكاء الاصطناعي الموحّد</h3><p class="muted">اختَر مزودًا، أضف مفتاحك بنفسك، واستخدم الأدوات من مكان واحد. المفاتيح تبقى في جلسة المتصفح ولا تُضمّن في ملفات التطبيق.</p></div></div>
+ <div class="aih-grid">
+  <label>المزود<select id="aihProvider"><option value="gemini">Gemini — كتابة</option><option value="openrouter">OpenRouter — نماذج مجانية للنص</option><option value="pollinations">Pollinations — نص وصور</option><option value="custom">مزود متوافق مع OpenAI</option></select></label>
+  <label>اسم النموذج<input id="aihModel" value="gemini-2.5-flash" autocomplete="off"></label>
+  <label class="aih-wide">مفتاح API<input id="aihKey" type="password" autocomplete="off" placeholder="أدخل مفتاحك هنا"></label>
+  <label class="aih-wide" id="aihBaseWrap" hidden>عنوان API متوافق<input id="aihBase" type="url" placeholder="https://api.example.com/v1"></label>
+ </div>
+ <p class="aih-note" id="aihProviderNote"></p>
+ <div class="aih-tabs"><button type="button" class="btn btn-secondary" data-aih-mode="text">✍️ كتابة وتلخيص</button><button type="button" class="btn btn-secondary" data-aih-mode="image">🖼️ توليد صورة</button><button type="button" class="btn btn-secondary" data-aih-mode="pdf">📄 PDF والطباعة</button></div>
+ <label class="aih-wide">وصف الطلب<textarea id="aihPrompt" rows="4" placeholder="مثال: اكتب شرحًا منظمًا عن قوانين نيوتن مع أمثلة وأسئلة..."></textarea></label>
+ <div class="aih-actions"><button type="button" class="btn btn-primary" id="aihRun">تنفيذ</button><button type="button" class="btn btn-secondary" id="aihSave">حفظ إعدادات الجلسة</button><button type="button" class="btn btn-secondary" id="aihClear">مسح مفاتيح الجلسة</button></div>
+ <div id="aihStatus" class="aih-status" role="status" aria-live="polite">جاهز. اختر أداة ومزودًا.</div>
+ <div id="aihResult" class="aih-result"></div>
+ <p class="aih-warning">تنبيه: لا توجد خدمة تضمن استخدامًا مجانيًا أو غير محدود. بعض النماذج تحتاج حسابًا ومفتاحًا وقد تفرض حدودًا أو رسومًا. لا تدخل أسرارًا أو بيانات شخصية. راجع المصادر والناتج قبل استخدامه.</p>`;
+ const before=editor.querySelector('#aiMaker')||editor.querySelector('.section-heading');
+ (before||editor.firstChild).insertAdjacentElement(before?'afterend':'afterbegin',host);
+ const cfg=state();
+ $('#aihProvider').value=cfg.provider||'gemini';$('#aihKey').value=cfg.key||'';$('#aihModel').value=cfg.model||providers[cfg.provider||'gemini'].model;$('#aihBase').value=cfg.base||'';
+ updateProvider();
+ $('#aihProvider').addEventListener('change',()=>{const p=$('#aihProvider').value;$('#aihModel').value=providers[p].model;updateProvider()});
+ $('#aihSave').onclick=()=>{const v=read();save(v);status('تم حفظ الإعدادات في ذاكرة الجلسة الحالية فقط.')};
+ $('#aihClear').onclick=()=>{sessionStorage.removeItem(KEY);$('#aihKey').value='';$('#aihBase').value='';status('تم مسح مفاتيح مركز الذكاء الاصطناعي من الجلسة الحالية.')};
+ host.querySelectorAll('[data-aih-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.aihMode;host.dataset.mode=mode;host.querySelectorAll('[data-aih-mode]').forEach(x=>x.classList.toggle('active',x===b));if($('#aihProvider').value==='pollinations')$('#aihModel').value=mode==='image'?'black-forest-labs/flux.1-schnell':'openai/gpt-5.4-nano';$('#aihRun').textContent=mode==='pdf'?'فتح إعدادات PDF والطباعة':mode==='image'?'إنشاء صورة':'إنشاء نص';});
+ host.querySelector('[data-aih-mode="text"]').click();
+ $('#aihRun').onclick=run;
+}
+function read(){return {provider:$('#aihProvider').value,key:$('#aihKey').value.trim(),model:$('#aihModel').value.trim(),base:$('#aihBase').value.trim()}}
+function status(t){const el=$('#aihStatus');if(el)el.textContent=t}
+function updateProvider(){const p=$('#aihProvider').value,info=providers[p];$('#aihProviderNote').textContent=info.free+(p==='pollinations'?' استخدم مفتاحًا مؤقتًا صادرًا بعد موافقة Pollinations Pay (OAuth)، وليس مفتاح حساب إداري طويل الأجل.':'' );$('#aihBaseWrap').hidden=p!=='custom';$('#aihModel').placeholder=info.model||'اسم النموذج';}
+function currentText(){return $('#aihPrompt').value.trim()}
+function addText(text){if(!Array.isArray(pages)||typeof renderPages!=='function'){status('المحرر غير جاهز. افتح صفحة التحرير أولًا.');return}
+ const p=pages[activePage||0];if(!p)return;
+ const safe=esc(text).split(/\n{2,}/).map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('');
+ p.html=(p.html||'')+'<section class="ai-generated-content"><h2>محتوى مولّد بالذكاء الاصطناعي</h2>'+safe+'</section>';
+ renderPages();status('أُضيف النص إلى الصفحة الحالية. راجعه ثم احفظ الكتاب.');
+}
+async function chat(c,prompt){
+ if(!c.key)throw Error('أدخل مفتاح API الخاص بالمزود.');
+ if(c.provider==='gemini'){
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(c.key);
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  const d=await r.json();if(!r.ok)throw Error(d.error?.message||'تعذر الاتصال بـ Gemini');return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('\n')||'لم يُرجع النموذج نصًا.';
+ }
+ let base,model=c.model;
+ if(c.provider==='openrouter'){base='https://openrouter.ai/api/v1';model=model||'openrouter/free'}
+ else if(c.provider==='pollinations'){base='https://gen.pollinations.ai/v1';model=model||'openai'}
+ else {base=c.base.replace(/\/$/,'');if(!/^https:\/\//i.test(base))throw Error('عنوان API يجب أن يبدأ بـ https://');}
+ const r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model,messages:[{role:'user',content:prompt}],temperature:0.7})});
+ const d=await r.json();if(!r.ok)throw Error(d.error?.message||'تعذر الاتصال بمزود الذكاء الاصطناعي');return d.choices?.[0]?.message?.content||'لم يُرجع النموذج نصًا.';
+}
+async function image(c,prompt){
+ if(c.provider!=='pollinations')throw Error('توليد الصور المباشر متاح حاليًا عبر Pollinations في هذه النسخة. يمكن إضافة مزود صور آخر عبر واجهته الرسمية لاحقًا.');
+ if(!c.key)throw Error('أدخل مفتاح Pollinations API أولًا.');
+ const url='https://gen.pollinations.ai/image/'+encodeURIComponent(prompt)+'?model='+encodeURIComponent(c.model||'flux')+'&width=1024&height=1024&nologo=true';
+ const r=await fetch(url,{headers:{'Authorization':'Bearer '+c.key}});
+ if(!r.ok){let msg='فشل توليد الصورة ('+r.status+').';try{const d=await r.json();msg=d.error||d.message||msg}catch{}throw Error(msg)}
+ const blob=await r.blob();if(!blob.type.startsWith('image/'))throw Error('الخدمة لم تُرجع ملف صورة.');
+ const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)});
+ if(!Array.isArray(pages)||!pages[activePage||0])throw Error('افتح محرر الصفحات أولًا.');
+ const p=pages[activePage||0];p.html=(p.html||'')+'<figure class="ai-generated-image"><img src="'+data+'" alt="'+esc(prompt)+'"><figcaption>صورة مولّدة بمساعدة الذكاء الاصطناعي</figcaption></figure>';
+ renderPages();return 'تم إدراج الصورة داخل الصفحة الحالية. احفظ الكتاب للاحتفاظ بها.';
+}
+async function run(){
+ const mode=$('#aiProviderHub').dataset.mode||'text',prompt=currentText(),c=read();if(mode!=='pdf'&&!prompt){status('اكتب وصفًا أو طلبًا أولًا.');return}
+ const btn=$('#aihRun');btn.disabled=true;$('#aihResult').replaceChildren();
+ try{
+  if(mode==='pdf'){if(typeof renderPages!=='function'||!$('#exportBtn'))throw Error('أداة تصدير PDF غير متاحة.');$('#exportBtn').click();status('تم فتح نافذة التصدير الحالية. اختر «حفظ كملف PDF» من خيارات الطباعة.');return}
+  if(mode==='image'){status('جارٍ طلب الصورة من مزود الصور...');const msg=await image(c,prompt);status(msg);return}
+  status('جارٍ الاتصال بالمزود وإنشاء المحتوى...');const result=await chat(c,prompt);
+  const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=result;box.append(pre);
+  const add=document.createElement('button');add.type='button';add.className='btn btn-secondary';add.textContent='إضافة الناتج إلى الصفحة الحالية';add.onclick=()=>addText(result);box.append(add);$('#aihResult').append(box);status('اكتمل توليد النص. راجعه قبل إضافته إلى كتابك.');
+ }catch(e){console.error(e);status('تعذر التنفيذ: '+(e.message||'خطأ غير معروف'))}
+ finally{btn.disabled=false}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,750));else setTimeout(mount,750);
+})();
