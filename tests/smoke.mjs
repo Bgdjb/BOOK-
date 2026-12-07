@@ -51,3 +51,8 @@ check(read('ai-studio.js').includes('aiSourcePickerPanel') && read('ai-studio.js
 
 check(read('styles.css').includes('max-width:100%') && read('office-ribbon.css').includes('overflow:hidden'), 'Mobile width constraints are missing');
 check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'Tool count guard missing');
+
+check(html.includes('book-publishing.js') && html.includes('book-publishing.css'), 'Publishing tools are not linked');
+check(sw.includes('book-publishing.js') && sw.includes('book-publishing.css'), 'Publishing tools are not cached');
+check(sw.includes('book-studio-v17'), 'Publishing release did not bump the service-worker cache');
+for (const feature of ['exportDocx','exportEpub','restoreRecovery','markdownToHtml','saveRecovery']) check(read('book-publishing.js').includes(feature), 'Publishing/recovery feature missing: ' + feature);
