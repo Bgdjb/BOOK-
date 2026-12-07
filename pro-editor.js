@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s);
 const page=()=>$('#editablePage');
 const defaults=()=>({frame:'none',frameColor:'#315b59',watermark:'',wmOpacity:12,wmAngle:-32,wmColor:'#24364b',wmSize:48,pageSize:'a4'});
-let imageInput;
+let imageInput,selectedObject=null;
 function current(){return pages[activePage]||(pages[activePage]={html:'<p></p>'});}
 function readControls(){
  const p=current();
@@ -45,13 +45,22 @@ function setup(){
  $('#addTable')?.addEventListener('click',()=>setMarkup('<table class="design-table"><tbody><tr><th>العنوان 1</th><th>العنوان 2</th></tr><tr><td>اكتب هنا</td><td>اكتب هنا</td></tr><tr><td>اكتب هنا</td><td>اكتب هنا</td></tr></tbody></table><p><br></p>'));
  $('#addImageBtn')?.addEventListener('click',()=>imageInput.click());
  imageInput=document.createElement('input');imageInput.type='file';imageInput.accept='image/*';imageInput.hidden=true;imageInput.addEventListener('change',e=>{insertImage(e.target.files[0]);e.target.value=''});document.body.append(imageInput);
+ editor.addEventListener('click',e=>{const target=e.target.closest('img,.design-object,.design-shape,.design-table');if(!target)return;if(selectedObject)selectedObject.classList.remove('selected-object');selectedObject=target;selectedObject.classList.add('selected-object');const width=Math.round(target.getBoundingClientRect().width);if($('#objectWidth'))$('#objectWidth').value=Math.min(100,Math.max(10,Math.round(width/6.5)));if($('#objectRotate'))$('#objectRotate').value=parseInt((target.style.transform.match(/rotate\\((-?[0-9.]+)deg\\)/)||[])[1]||0);if($('#objectRadius'))$('#objectRadius').value=parseInt(target.style.borderRadius)||0;});
+ $('#objectWidth')?.addEventListener('input',e=>{if(selectedObject){selectedObject.style.width=e.target.value+'%';selectedObject.style.maxWidth='100%';capturePage()}});
+ $('#objectRotate')?.addEventListener('input',e=>{if(selectedObject){selectedObject.style.transform='rotate('+e.target.value+'deg)';capturePage()}});
+ $('#objectRadius')?.addEventListener('input',e=>{if(selectedObject){selectedObject.style.borderRadius=e.target.value+'px';capturePage()}});
+ $('#layerUp')?.addEventListener('click',()=>{if(selectedObject?.nextElementSibling)selectedObject.parentNode.insertBefore(selectedObject.nextElementSibling,selectedObject);capturePage()});
+ $('#layerDown')?.addEventListener('click',()=>{if(selectedObject?.previousElementSibling)selectedObject.parentNode.insertBefore(selectedObject,selectedObject.previousElementSibling);capturePage()});
+ $('#deleteObject')?.addEventListener('click',()=>{if(selectedObject){selectedObject.remove();selectedObject=null;capturePage()}});
+ $('#highlightColor')?.addEventListener('input',e=>{page().focus();document.execCommand('hiliteColor',false,e.target.value);capturePage()});
+ $('#lineSpacing')?.addEventListener('change',e=>{page().style.lineHeight=e.target.value;current().lineHeight=e.target.value;capturePage()});
  $('#fontFamily')?.addEventListener('change',e=>{page().focus();document.execCommand('fontName',false,e.target.value);capturePage()});
  $('#alignText')?.addEventListener('change',e=>{page().focus();document.execCommand(e.target.value,false,null);capturePage()});
  $('#undoBtn')?.addEventListener('click',()=>{page().focus();document.execCommand('undo')});
  $('#redoBtn')?.addEventListener('click',()=>{page().focus();document.execCommand('redo')});
  const exportButton=$('#exportBtn');
  exportButton.onclick=()=>{capturePage();const canvas=$('#pageCanvas');canvas.innerHTML='';pages.forEach(p=>{const el=document.createElement('article');el.className='paper '+($('#pageStyle').value||'clean')+' page-'+(p.design?.pageSize||'a4');el.innerHTML=p.html;const d={...defaults(),...(p.design||{})};el.dataset.frame=d.frame;el.dataset.watermark=d.watermark;el.style.setProperty('--frame-color',d.frameColor);el.style.setProperty('--wm-opacity',String(d.wmOpacity/100));el.style.setProperty('--wm-angle',d.wmAngle+'deg');el.style.setProperty('--wm-color',d.wmColor);el.style.setProperty('--wm-size',d.wmSize+'px');canvas.append(el)});window.print();setTimeout(()=>{renderPages()},500)};
- applyDesign();
+ applyDesign();\n if(current().lineHeight)page().style.lineHeight=current().lineHeight;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();
