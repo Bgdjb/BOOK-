@@ -38,6 +38,25 @@ const ui=`
  <p class="ai-note">الذكاء الاصطناعي يحتاج اتصال إنترنت ومفتاح API من Google AI Studio. المفتاح يُحفظ في ذاكرة الجلسة فقط ولا يُرسل إلا إلى Google. راجع شروط وحدود الاستخدام لدى Google؛ قد تُطبق حدود أو رسوم حسب حسابك. لا تضع بيانات شخصية أو ملفات لا تملك حق استخدامها.</p>
 </section>`;
 function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;$('#aiSelectAllSources').onclick=()=>setSourceChecks(true);$('#aiClearSources').onclick=()=>setSourceChecks(false);$('#aiRefreshSources').onclick=renderSourcePicker;renderSourcePicker();setupDictation();}
+async function renderSourcePicker(){
+ const host=$('#aiSourceList');if(!host||typeof all!=='function')return;
+ try{
+  const refs=await all('refs');host.replaceChildren();
+  const usable=refs.filter(r=>typeof r.text==='string'&&r.text.trim());
+  if(!usable.length){host.textContent='لا توجد مراجع مفرّغة بعد. ارفع ملفاتك من مكتبة التعلّم ثم استخرج النص.';$('#aiSourceCount').textContent='0 مرجع جاهز';return}
+  usable.forEach((r,i)=>{
+   const label=document.createElement('label');label.className='ai-source-item';
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.sourceId=String(r.id);
+   const info=document.createElement('span');info.className='ai-source-info';
+   const name=document.createElement('b');name.textContent=r.name||('مرجع '+(i+1));
+   const meta=document.createElement('small');meta.textContent=(r.type||'ملف')+' · '+Math.max(1,Math.round(r.text.length/1000))+' ألف حرف تقريباً';
+   info.append(name,meta);label.append(cb,info);host.append(label);
+  });
+  updateSourceCount();host.querySelectorAll('input').forEach(x=>x.addEventListener('change',updateSourceCount));
+ }catch(e){host.textContent='تعذر تحميل المراجع من التخزين المحلي.';$('#aiSourceCount').textContent='تعذر التحميل'}
+}
+function setSourceChecks(value){$('#aiSourceList')?.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=value);updateSourceCount()}
+function updateSourceCount(){const list=$('#aiSourceList');if(!list)return;const total=list.querySelectorAll('input').length,selected=list.querySelectorAll('input:checked').length;$('#aiSourceCount').textContent=selected+' من '+total+' مراجع مختارة'}
 function setupDictation(){
  const btn=$('#aiDictate'),box=$('#aiPrompt');
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
