@@ -1,5 +1,14 @@
 # BOOK GENIUS 📚
 
+## Version 0.8 — BOOK Design Library
+- Added a searchable 110-action toolbox across typography, page design, diagrams, page management, learning blocks, and export helpers.
+- Added responsive ribbon and mobile editor sizing refinements.
+- Added 22 additional font choices (Arabic and Latin families); web fonts load when connected, with system fallbacks offline.
+- Added a per-reference source picker for the automatic study-book creator. Users can select individual extracted local references or use Mix to include all selected references, plus their own notes and optional Google Search grounding.
+- Added visual explainer blocks including step flows, timelines, learning pyramids, comparison tables, cards, and formula panels.
+
+
+
 Arabic-first PWA for creating and editing study books and keeping source references locally.
 
 
