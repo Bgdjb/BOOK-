@@ -24,9 +24,13 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v12"), 'Service worker cache version was not bumped');
+check(sw.includes("book-studio-v13"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
-check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');\ncheck(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');\ncheck(sw.includes('ai-provider-hub.js') && sw.includes('ai-provider-hub.css'), 'AI provider hub is not cached');\nfor (const id of ['gemini','openrouter','pollinations','chat/completions','generativelanguage.googleapis.com','aihRun']) check(read('ai-provider-hub.js').includes(id), 'AI provider hub missing feature: ' + id);\ncheck(read('ai-provider-hub.js').includes("$('#exportBtn').click()"), 'AI hub PDF flow does not use the existing export pipeline');
+check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
+check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
+check(sw.includes('ai-provider-hub.js') && sw.includes('ai-provider-hub.css'), 'AI provider hub is not cached');
+for (const id of ['gemini','openrouter','pollinations','chat/completions','generativelanguage.googleapis.com','aihRun']) check(read('ai-provider-hub.js').includes(id), 'AI provider hub missing feature: ' + id);
+check(read('ai-provider-hub.js').includes("$('#exportBtn').click()"), 'AI hub PDF flow does not use the existing export pipeline');
 
 if (failures.length) {
   console.error('BOOK STUDIO smoke checks failed:');
