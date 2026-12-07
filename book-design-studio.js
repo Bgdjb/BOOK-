@@ -22,7 +22,9 @@ function mount(){
   <button id="createCover" class="btn btn-primary" type="button">إنشاء / تحديث الغلاف</button>
  </div>
  <div class="design-reference-tools">
-  <h4>🧠 ذاكرة التصميم — حلّل مرجعاً من Pinterest أو Canva</h4>\n  <label>مصدر المرجع<select id="styleSourcePlatform" class="title-input"><option value="pinterest">Pinterest</option><option value="canva">Canva</option><option value="adobe_express">Adobe Express</option><option value="figma">Figma</option><option value="other">مصدر آخر</option></select></label>\n  <label>رابط المرجع (اختياري)<input id="styleSourceUrl" class="title-input" type="url" placeholder="رابط التصميم أو الـPin"></label>
+  <h4>🧠 ذاكرة التصميم — حلّل مرجعاً من Pinterest أو Canva</h4>
+  <label>مصدر المرجع<select id="styleSourcePlatform" class="title-input"><option value="pinterest">Pinterest</option><option value="canva">Canva</option><option value="adobe_express">Adobe Express</option><option value="figma">Figma</option><option value="other">مصدر آخر</option></select></label>
+  <label>رابط المرجع (اختياري)<input id="styleSourceUrl" class="title-input" type="url" placeholder="رابط التصميم أو الـPin"></label>
   <p class="muted">نزّل صورة تملك حق استخدامها أو لديك إذن بها، ثم ارفعها هنا. BOOK يستخرج لوحة الألوان ويخزن تفضيلات التصميم على جهازك.</p>
   <label class="file-label btn btn-secondary">اختيار صورة مرجعية<input id="styleReferenceImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <label>ملاحظاتك عن التصميم<textarea id="styleReferenceNotes" class="notes" placeholder="مثلاً: عنوان كبير، مساحة بيضاء، لونان أساسيان، رسومات بسيطة..."></textarea></label>
@@ -32,11 +34,13 @@ function mount(){
   <p id="designStudioStatus" class="muted" role="status"></p>
  </div>`;
  const heading=editor.querySelector('.section-heading');heading.insertAdjacentElement('afterend',panel);
- panel.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>createMode(b.dataset.mode)));\n $('#createContentPage').addEventListener('click',()=>createMode('content'));
+ panel.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>createMode(b.dataset.mode)));
+ $('#createContentPage').addEventListener('click',()=>createMode('content'));
  $('#coverImage').addEventListener('change',e=>readImage(e.target.files[0],v=>{coverImageData=v;$('#designStudioStatus').textContent='صورة الغلاف جاهزة.'}));
  $('#styleReferenceImage').addEventListener('change',e=>{readImage(e.target.files[0],v=>{styleImageData=v;$('#designStudioStatus').textContent='الصورة المرجعية جاهزة للتحليل.'})});
  $('#createCover').addEventListener('click',makeCover);
- $('#analyzeStyle').addEventListener('click',analyzeReference);\n $('#analyzeStyleAI').addEventListener('click',analyzeWithAI);
+ $('#analyzeStyle').addEventListener('click',analyzeReference);
+ $('#analyzeStyleAI').addEventListener('click',analyzeWithAI);
  $('#applyPalette').addEventListener('click',applyColors);
  $('#saveLearnedStyle').addEventListener('click',saveStyle);
  renderMemory();document.querySelector('[data-view="editor"]')?.addEventListener('click',()=>setTimeout(renderMemory,180));
