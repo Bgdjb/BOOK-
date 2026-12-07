@@ -39,7 +39,7 @@ const ui=`
 </section>`;
 function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;$('#aiSelectAllSources').onclick=()=>setSourceChecks(true);$('#aiClearSources').onclick=()=>setSourceChecks(false);$('#aiRefreshSources').onclick=renderSourcePicker;renderSourcePicker();setupDictation();}
 async function renderSourcePicker(){
- const host=$('#aiSourceList');if(!host||typeof all!=='function')return;
+ const host=$('#aiSourceList');if(!host||typeof all!=='function')return;if(typeof db==='undefined'){setTimeout(renderSourcePicker,700);return}
  try{
   const refs=await all('refs');host.replaceChildren();
   const usable=refs.filter(r=>typeof r.text==='string'&&r.text.trim());
