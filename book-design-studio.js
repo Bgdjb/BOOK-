@@ -13,7 +13,7 @@ function mount(){
   <button type="button" class="btn btn-secondary" data-mode="frame">▣ فريم فقط</button>
   <button type="button" class="btn btn-secondary" data-mode="content">📄 تصميم المضمون</button>
  </div>
- <div class="design-cover-tools">
+ <div class="content-template-tools"><label>قالب صفحة المضمون<select id="contentTemplate" class="title-input"><option value="lesson">شرح درس</option><option value="summary">ملخص سريع</option><option value="quiz">أسئلة وتدريبات</option><option value="vocabulary">مصطلحات وتعريفات</option><option value="comparison">مقارنة وجدول</option><option value="steps">خطوات حل</option></select></label><button id="createContentPage" class="btn btn-secondary" type="button">إنشاء صفحة بالقالب</button></div><div class="design-cover-tools">
   <label>عنوان الغلاف<input id="coverTitle" class="title-input" value="عنوان الكتاب"></label>
   <label>العنوان الفرعي<input id="coverSubtitle" class="title-input" placeholder="المادة أو وصف الكتاب"></label>
   <label>اسم المؤلف<input id="coverAuthor" class="title-input" placeholder="إعداد: ..."></label>
@@ -32,7 +32,7 @@ function mount(){
   <p id="designStudioStatus" class="muted" role="status"></p>
  </div>`;
  const heading=editor.querySelector('.section-heading');heading.insertAdjacentElement('afterend',panel);
- panel.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>createMode(b.dataset.mode)));
+ panel.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>createMode(b.dataset.mode)));\n $('#createContentPage').addEventListener('click',()=>createMode('content'));
  $('#coverImage').addEventListener('change',e=>readImage(e.target.files[0],v=>{coverImageData=v;$('#designStudioStatus').textContent='صورة الغلاف جاهزة.'}));
  $('#styleReferenceImage').addEventListener('change',e=>{readImage(e.target.files[0],v=>{styleImageData=v;$('#designStudioStatus').textContent='الصورة المرجعية جاهزة للتحليل.'})});
  $('#createCover').addEventListener('click',makeCover);
@@ -46,7 +46,14 @@ function createMode(mode){
  if(typeof capturePage==='function')capturePage();
  if(mode==='cover'){makeCover();return}
  if(mode==='frame'){pages.push({mode:'frame',html:'<p><br></p>',design:{frame:$('#frameStyle')?.value==='none'?'double':($('#frameStyle')?.value||'double'),frameColor:$('#frameColor')?.value||'#315b59',pageSize:$('#pageSize')?.value||'a4'}})}
- else pages.push({mode:'content',html:'<h1>عنوان القسم</h1><p>اكتب المحتوى التعليمي هنا...</p><h2>الفكرة الأساسية</h2><p>الشرح والأمثلة والتدريبات.</p>',design:{frame:$('#frameStyle')?.value||'simple',frameColor:$('#frameColor')?.value||'#315b59',pageSize:$('#pageSize')?.value||'a4'}});
+ else {const templates={
+ lesson:'<div class="content-kicker">LESSON</div><h1>عنوان الدرس</h1><p>اكتب تمهيداً بسيطاً يوضح فكرة الدرس.</p><h2>الفكرة الأساسية</h2><blockquote><p>ضع القاعدة أو المعلومة المهمة هنا.</p></blockquote><h2>شرح خطوة بخطوة</h2><ol><li>الخطوة الأولى</li><li>الخطوة الثانية</li><li>مثال تطبيقي</li></ol><h2>مثال محلول</h2><p>السؤال: ...</p><p>الحل: ...</p><h2>تدرّب بنفسك</h2><p>اكتب سؤالاً قصيراً للتطبيق.</p>',
+ summary:'<div class="content-kicker">QUICK NOTES</div><h1>ملخص الدرس</h1><h2>أهم الأفكار</h2><ul><li>الفكرة الأولى</li><li>الفكرة الثانية</li><li>الفكرة الثالثة</li></ul><blockquote><p>تذكّر: اكتب أهم قاعدة في سطر واحد.</p></blockquote><h2>قبل الامتحان</h2><p>أهم النقاط التي يجب مراجعتها...</p>',
+ quiz:'<div class="content-kicker">PRACTICE</div><h1>تدريبات وأسئلة</h1><h2>اختر الإجابة الصحيحة</h2><ol><li>السؤال الأول: ...</li><li>السؤال الثاني: ...</li></ol><h2>علّل / اشرح</h2><p>1- ...</p><p>2- ...</p><h2>الإجابات النموذجية</h2><p>اكتب الإجابة مع خطوات التفكير.</p>',
+ vocabulary:'<div class="content-kicker">KEY TERMS</div><h1>مصطلحات وتعريفات</h1><table><tbody><tr><th>المصطلح</th><th>التعريف</th></tr><tr><td>مصطلح 1</td><td>اكتب التعريف</td></tr><tr><td>مصطلح 2</td><td>اكتب التعريف</td></tr><tr><td>مصطلح 3</td><td>اكتب التعريف</td></tr></tbody></table><h2>مثال على الاستخدام</h2><p>...</p>',
+ comparison:'<div class="content-kicker">COMPARE</div><h1>مقارنة بين مفهومين</h1><table><tbody><tr><th>وجه المقارنة</th><th>المفهوم الأول</th><th>المفهوم الثاني</th></tr><tr><td>التعريف</td><td>...</td><td>...</td></tr><tr><td>الخصائص</td><td>...</td><td>...</td></tr><tr><td>مثال</td><td>...</td><td>...</td></tr></tbody></table><h2>الخلاصة</h2><p>ما أهم فرق بينهما؟</p>',
+ steps:'<div class="content-kicker">STEP BY STEP</div><h1>طريقة الحل</h1><ol><li><b>افهم المطلوب:</b> اكتب المعطيات.</li><li><b>اختر القانون:</b> حدد القاعدة المناسبة.</li><li><b>طبّق:</b> عوّض ورتّب الخطوات.</li><li><b>راجع:</b> تحقق من النتيجة والوحدة.</li></ol><blockquote><p>خطأ شائع: اكتب هنا أكثر خطأ يجب تجنبه.</p></blockquote>'
+};const chosen=$('#contentTemplate')?.value||'lesson';pages.push({mode:'content',html:templates[chosen]||templates.lesson,design:{frame:$('#frameStyle')?.value||'simple',frameColor:$('#frameColor')?.value||'#315b59',pageSize:$('#pageSize')?.value||'a4'}});}
  activePage=pages.length-1;renderPages();$('#designStudioStatus').textContent=mode==='frame'?'تم إنشاء صفحة فريم فقط.': 'تم إنشاء صفحة للمحتوى.';
 }
 function makeCover(){
