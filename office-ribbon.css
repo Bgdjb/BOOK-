@@ -5,3 +5,25 @@
 .bk-ribbon-group-tools button,.bk-ribbon-group-tools select,.bk-ribbon-group-tools input{min-height:38px}
 @media(max-width:600px){.bk-ribbon-panels{min-height:0}.bk-ribbon-panel{overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.bk-ribbon-group{min-width:0;max-width:none;border:1px solid var(--line);border-radius:9px;padding:8px}.bk-ribbon-group-tools{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bk-ribbon-group-tools>*{min-width:0;max-width:100%}.bk-ribbon-group-tools label{display:grid;grid-template-columns:1fr;max-width:none}.bk-ribbon-group-tools select{width:100%;min-width:0}.bk-ribbon-group-tools input[type=range]{width:100%}.bk-ribbon-extra{grid-column:1/-1}.bk-quick-rail{position:static;display:grid;grid-template-columns:repeat(2,1fr);width:76px;flex-basis:76px}.editor-layout{gap:6px}.editor-layout .page-list{flex-basis:78px}.bk-view-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:601px){.bk-ribbon-panel{flex-wrap:wrap;overflow-x:visible}.bk-ribbon-group{min-width:100px}.bk-ribbon-group-tools{flex-wrap:wrap}}
+
+/* Hard bounds for narrow mobile screens */
+@media(max-width:600px){
+html,body{max-width:100%;overflow-x:hidden}
+.shell,.view,#view-editor,.bk-office-ribbon,.bk-ribbon-tabs,.bk-ribbon-panels,.bk-ribbon-panel,.bk-ribbon-group,.bk-ribbon-group-tools{min-width:0;max-width:100%;width:100%}
+.bk-office-ribbon{overflow:hidden}
+.bk-ribbon-tabs{overflow-x:auto}
+.bk-ribbon-panels{overflow:hidden}
+.bk-ribbon-panel{grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
+.bk-ribbon-group{flex:1 1 0}
+.bk-ribbon-group-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bk-ribbon-group-tools>*{min-width:0;max-width:100%}
+.bk-ribbon-group-tools select,.bk-ribbon-group-tools input:not([type=color]),.bk-ribbon-group-tools button{min-width:0;max-width:100%;width:100%}
+.editor-layout{display:flex;width:100%;max-width:100%;min-width:0;overflow:hidden;gap:5px}
+.editor-layout .page-list{width:62px;flex:0 0 62px;min-width:0;padding:3px}
+.editor-layout #pageCanvas{width:0;min-width:0;max-width:100%;flex:1 1 0;padding:4px}
+.page-canvas{width:100%;min-width:0;max-width:100%;padding:4px}
+.paper{width:100%;min-width:0;max-width:100%;padding:18px 13px;overflow-wrap:anywhere}
+.bk-quick-rail{width:38px;flex:0 0 38px;min-width:0;gap:4px;padding:4px}
+.bk-quick-rail .bk-ribbon-action{min-width:0;padding:5px 2px}
+.ai-grid,.ai-source-picker,.ai-multi-source{min-width:0;max-width:100%}
+}
