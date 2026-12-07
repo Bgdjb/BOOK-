@@ -17,12 +17,12 @@ function mount(){
  group(map.home,'تنسيق النص',[...format.querySelectorAll('button[data-command]'),$id('fontSize'),$id('textColor')]);
  group(map.home,'الخط والفقرة',[...groups[2].querySelectorAll('*')]);
  group(map.home,'تمييز وتباعد',[...groups[3].querySelectorAll('*')]);
- group(map.home,'سجل التعديلات',[$id('undoBtn'),$id('redoBtn')]);
- group(map.insert,'عناصر الصفحة',[...groups[4].querySelectorAll('*')]);
- group(map.design,'إطار الصفحة',[...groups[0].querySelectorAll('*')]);
+ group(map.home,'سجل التعديلات',[...groups[6].querySelectorAll('*')]);
+ group(map.insert,'عناصر الصفحة',[...groups[5].querySelectorAll('*')]);
+ group(map.design,'إطار الصفحة',[$id('frameStyle'),$id('frameColor')]);
  group(map.design,'العلامة المائية',[...groups[1].querySelectorAll('*')]);
  group(map.layout,'مقاس الصفحة',[$id('pageSize'),$id('blankPageBtn')]);
- group(map.layout,'تحويل العنصر',[...groups[3].querySelectorAll('*')]);
+ group(map.layout,'تحويل العنصر',[...groups[4].querySelectorAll('*')]);
  group(map.layout,'ترتيب الطبقات',[$id('layerUp'),$id('layerDown'),$id('deleteObject')]);
  const manual=$('#manualStudio');
  if(manual){const toolGrid=manual.querySelector('.manual-tool-grid'),settings=[...manual.querySelectorAll('.manual-settings')],actions=manual.querySelector('.manual-actions'),layers=manual.querySelector('.manual-layer-panel');
