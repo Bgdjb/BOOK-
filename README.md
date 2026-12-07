@@ -2,6 +2,17 @@
 
 Arabic-first PWA for creating and editing study books and keeping source references locally.
 
+
+## Version 0.5 — Automatic AI Study-Book Drafts
+- Added an automatic study-book creator inside the book editor.
+- Generates a structured, editable multi-page draft from a user brief using Google Gemini API.
+- Can include extracted text from the local reference library as source material.
+- Produces a cover/introduction plus lesson pages with paragraphs, callouts, lists, tables, and practice questions.
+- Generated content is escaped and rendered from a constrained JSON structure; it is not inserted as arbitrary model-provided HTML.
+- Gemini API key is kept in sessionStorage for the current browser session and sent to Google's Gemini API. It is not embedded in the repository or stored in the app database.
+- Requires the user to supply their own Google AI Studio API key and an internet connection. Provider quotas, model availability, and possible charges depend on Google's current terms and account.
+- AI-generated educational content is a draft: users should review factual accuracy, curriculum alignment, and answer keys before publishing.
+
 ## Version 0.4 — Pro Editor
 - Independent page frames: none, simple, double, classic, modern, and ornate; blank frame-only pages.
 - Per-page watermark text with opacity, angle, size, color, and an apply-to-all-pages option.
