@@ -15,7 +15,13 @@ const ui=`
   <label>ستايل التصميم<select id="aiStyle"><option value="modern">حديث وملوّن</option><option value="academic">أكاديمي منظم</option><option value="minimal">بسيط وأنيق</option><option value="comic">تعليمي كوميك</option></select></label>
   <label>لغة الشرح<select id="aiLanguage"><option value="Arabic with English examples">عربي مع أمثلة إنجليزية</option><option value="Arabic">العربية</option><option value="English">الإنجليزية</option><option value="Arabic and English">عربي وإنجليزي</option></select></label>
   <label class="wide">اكتب أو امْلِ وصف المذكرة بالتفصيل<textarea id="aiPrompt" placeholder="اتكلم براحتك أو اكتب: عايز الشرح يبقى بسيط وبالعامية المصرية، وكل قاعدة تتشرح بفكرة مبتكرة، وأمثلة من الحياة، وأسئلة متدرجة..."></textarea><span class="ai-note">اكتب بطريقتك الطبيعية كل التفاصيل: أسلوب الشرح، شكل الصفحات، الألوان، الأمثلة، طريقة عرض القواعد، مستوى الصعوبة، ونوع الأسئلة. مش لازم تستخدم مصطلحات تقنية.</span><button class="btn btn-secondary" id="aiDictate" type="button">🎙️ اكتب بصوتك</button></label>
-  <label class="wide ai-ref-check"><input type="checkbox" id="aiUseRefs" checked> استخدم النصوص المستخرجة من مكتبتي كمراجع</label>
+  <label class="wide ai-ref-check"><input type="checkbox" id="aiUseRefs" checked> استخدم المراجع التي أحددها من مكتبتي</label>
+  <section class="ai-source-picker wide" id="aiSourcePickerPanel">
+   <div class="ai-source-picker-head"><b>اختيار المصادر</b><span id="aiSourceCount">جارٍ تحميل المراجع...</span></div>
+   <div class="ai-source-picker-actions"><button type="button" class="btn btn-secondary" id="aiSelectAllSources">اختيار الكل · Mix</button><button type="button" class="btn btn-secondary" id="aiClearSources">إلغاء الكل</button><button type="button" class="btn btn-secondary" id="aiRefreshSources">تحديث القائمة</button></div>
+   <div id="aiSourceList" class="ai-source-list" aria-live="polite"></div>
+   <small class="ai-note">اختر مرجعاً أو عدة مراجع لدمجها في مذكرة واحدة. ملفات PDF والصور يجب تفريغها أولاً. الروابط المكتوبة لا تُقرأ تلقائياً؛ فعّل بحث Google لمحاولة الوصول إلى معلومات الويب.</small>
+  </section>
   <div class="wide ai-key-row"><label>مفتاح Gemini API الخاص بك<input id="aiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Google AI Studio هنا"></label><button class="btn btn-secondary" id="aiKeyToggle" type="button">إظهار</button></div>
  </div>
  <section class="ai-multi-source">
@@ -31,7 +37,7 @@ const ui=`
  <div class="ai-progress" id="aiProgress" role="status" aria-live="polite"></div>
  <p class="ai-note">الذكاء الاصطناعي يحتاج اتصال إنترنت ومفتاح API من Google AI Studio. المفتاح يُحفظ في ذاكرة الجلسة فقط ولا يُرسل إلا إلى Google. راجع شروط وحدود الاستخدام لدى Google؛ قد تُطبق حدود أو رسوم حسب حسابك. لا تضع بيانات شخصية أو ملفات لا تملك حق استخدامها.</p>
 </section>`;
-function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;setupDictation();}
+function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;$('#aiSelectAllSources').onclick=()=>setSourceChecks(true);$('#aiClearSources').onclick=()=>setSourceChecks(false);$('#aiRefreshSources').onclick=renderSourcePicker;renderSourcePicker();setupDictation();}
 function setupDictation(){
  const btn=$('#aiDictate'),box=$('#aiPrompt');
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -89,7 +95,7 @@ async function generate(){
   const styleMemory=savedSettings.find(x=>x.id===21);
   styleText=(styleMemory?.styles||[]).slice(-6).map((x,i)=>'نمط '+(i+1)+': '+JSON.stringify({source:x.source,palette:x.palette,features:x.features,analysis:x.aiAnalysis,notes:x.notes})).join('\\n');
   if($('#aiUseRefs').checked&&typeof all==='function'){
-   const refs=await all('refs');refText=refs.filter(r=>r.text).map(r=>'[مرجع محلي: '+r.name+']\n'+r.text.slice(0,18000)).join('\n\n').slice(0,65000);
+   const refs=await all('refs');const selected=new Set([...($('#aiSourceList')?.querySelectorAll('input:checked')||[])].map(x=>Number(x.dataset.sourceId)));refText=refs.filter(r=>r.text&&selected.has(Number(r.id))).map(r=>'[مرجع محلي: '+r.name+']\n'+r.text.slice(0,14000)).join('\n\n').slice(0,65000);
   }
   if(manualSourceText)refText+='\n\n[ملاحظات ومقتطفات إضافية أدخلها المستخدم]\n'+manualSourceText.slice(0,22000);
   if(enteredUrls.length)refText+='\n\n[روابط مرجعية أدخلها المستخدم؛ لا تعتبرها مصادر تم التحقق منها إلا إذا ظهرت ضمن بيانات الاستشهاد]\n'+enteredUrls.join('\n');
