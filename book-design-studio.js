@@ -39,7 +39,7 @@ function mount(){
  $('#analyzeStyle').addEventListener('click',analyzeReference);
  $('#applyPalette').addEventListener('click',applyColors);
  $('#saveLearnedStyle').addEventListener('click',saveStyle);
- renderMemory();
+ renderMemory();document.querySelector('[data-view="editor"]')?.addEventListener('click',()=>setTimeout(renderMemory,180));
 }
 function readImage(file,done){if(!file)return;if(file.size>8*1024*1024){$('#designStudioStatus').textContent='الصورة أكبر من 8 ميجابايت. اختر صورة أصغر.';return}const r=new FileReader();r.onload=()=>done(String(r.result));r.onerror=()=>$('#designStudioStatus').textContent='تعذرت قراءة الصورة.';r.readAsDataURL(file)}
 function createMode(mode){
