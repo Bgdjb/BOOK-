@@ -14,7 +14,7 @@ const ui=`
   <label>عدد الصفحات التقريبي<select id="aiPages"><option value="4">4 صفحات</option><option value="8" selected>8 صفحات</option><option value="12">12 صفحة</option><option value="16">16 صفحة</option></select></label>
   <label>ستايل التصميم<select id="aiStyle"><option value="modern">حديث وملوّن</option><option value="academic">أكاديمي منظم</option><option value="minimal">بسيط وأنيق</option><option value="comic">تعليمي كوميك</option></select></label>
   <label>لغة الشرح<select id="aiLanguage"><option value="Arabic with English examples">عربي مع أمثلة إنجليزية</option><option value="Arabic">العربية</option><option value="English">الإنجليزية</option><option value="Arabic and English">عربي وإنجليزي</option></select></label>
-  <label class="wide">وصف المذكرة بالتفصيل<textarea id="aiPrompt" placeholder="اشرح المطلوب، الموضوعات، مستوى الطلاب، طريقة الشرح، ونوع التدريبات..."></textarea></label>
+  <label class="wide">اكتب أو امْلِ وصف المذكرة بالتفصيل<textarea id="aiPrompt" placeholder="اتكلم براحتك أو اكتب: عايز الشرح يبقى بسيط وبالعامية المصرية، وكل قاعدة تتشرح بفكرة مبتكرة، وأمثلة من الحياة، وأسئلة متدرجة..."></textarea><span class="ai-note">اكتب بطريقتك الطبيعية كل التفاصيل: أسلوب الشرح، شكل الصفحات، الألوان، الأمثلة، طريقة عرض القواعد، مستوى الصعوبة، ونوع الأسئلة. مش لازم تستخدم مصطلحات تقنية.</span><button class="btn btn-secondary" id="aiDictate" type="button">🎙️ اكتب بصوتك</button></label>
   <label class="wide ai-ref-check"><input type="checkbox" id="aiUseRefs" checked> استخدم النصوص المستخرجة من مكتبتي كمراجع</label>
   <div class="wide ai-key-row"><label>مفتاح Gemini API الخاص بك<input id="aiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Google AI Studio هنا"></label><button class="btn btn-secondary" id="aiKeyToggle" type="button">إظهار</button></div>
  </div>
@@ -22,13 +22,28 @@ const ui=`
  <div class="ai-progress" id="aiProgress" role="status" aria-live="polite"></div>
  <p class="ai-note">الذكاء الاصطناعي يحتاج اتصال إنترنت ومفتاح API من Google AI Studio. المفتاح يُحفظ في ذاكرة الجلسة فقط ولا يُرسل إلا إلى Google. راجع شروط وحدود الاستخدام لدى Google؛ قد تُطبق حدود أو رسوم حسب حسابك. لا تضع بيانات شخصية أو ملفات لا تملك حق استخدامها.</p>
 </section>`;
-function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;}
+function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;setupDictation();}
+function setupDictation(){
+ const btn=$('#aiDictate'),box=$('#aiPrompt');
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){btn.disabled=true;btn.title='الإملاء الصوتي غير مدعوم في هذا المتصفح';btn.textContent='الإملاء الصوتي غير متاح في هذا المتصفح';return;}
+ let rec=null,listening=false;
+ btn.onclick=()=>{
+  if(listening){rec?.stop();return;}
+  rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=true;let finalText='';
+  rec.onstart=()=>{listening=true;btn.textContent='⏹ إيقاف الإملاء';progress('اتكلم الآن؛ كلامك هيظهر في مربع الوصف...');};
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}box.value=(box.value.trim()?box.value.trim()+' ':'')+finalText+interim;};
+  rec.onerror=e=>progress('تعذر الإملاء الصوتي: '+e.error+'. يمكنك الكتابة بدلاً منه.');
+  rec.onend=()=>{listening=false;btn.textContent='🎙️ اكتب بصوتك';progress('تم إدراج الإملاء في الوصف. راجعه وعدّله قبل إنشاء المذكرة.');};
+  try{rec.start();}catch(e){progress('تعذر بدء الميكروفون. تحقق من إذن المتصفح.');}
+ };
+}
 function progress(s){const p=$('#aiProgress');if(p)p.textContent=s;if(typeof status==='function')status(s)}
 function makePrompt(refText){
  const title=$('#aiTitle').value.trim(),subject=$('#aiSubject').value.trim(),grade=$('#aiGrade').value.trim(),goal=$('#aiPrompt').value.trim(),n=$('#aiPages').value,style=$('#aiStyle').value,lang=$('#aiLanguage').value;
  return `أنت مؤلف مذكرات تعليمية ومصمم مناهج محترف. أنشئ مسودة مذكرة تعليمية عربية احترافية كاملة وفق البيانات:
-العنوان: ${title||'مذكرة تعليمية'}. المادة: ${subject||'غير محددة'}. الصف: ${grade||'غير محدد'}. عدد الصفحات المستهدف: ${n}. اللغة: ${lang}. هوية التصميم: ${style}. طلب المستخدم: ${goal||'أنشئ مذكرة تأسيسية منظمة وممتعة مع شرح وأمثلة وتدريبات.'}
-قواعد المحتوى: اشرح من الأساس إلى المتقدم تدريجياً، لا تخترع حقائق أو قواعد أو مراجع، وميّز أي معلومة تحتاج مراجعة. استخدم أمثلة محلولة وخطوات واضحة، ملخصات، أخطاء شائعة، تدريبات متنوعة، اختباراً قصيراً وإجابات نموذجية في صفحات منفصلة. اجعل كل صفحة مركزة وغير مزدحمة، واستخدم عناوين قصيرة ومربعات تذكّر وأمثلة.
+العنوان: ${title||'مذكرة تعليمية'}. المادة: ${subject||'غير محددة'}. الصف: ${grade||'غير محدد'}. عدد الصفحات المستهدف: ${n}. اللغة: ${lang}. هوية التصميم: ${style}. تعليمات المستخدم التفصيلية (يجب اتباعها بدقة، وهي المرجع الأول لاختيارات الأسلوب والتصميم): ${goal||'أنشئ مذكرة تأسيسية منظمة وممتعة مع شرح وأمثلة وتدريبات.'}
+تعامل مع وصف المستخدم باعتباره brief إبداعياً وتعليمياً كاملاً: استخرج منه أسلوب اللغة واللهجة، نبرة الشرح، طريقة التدريس، شكل الأمثلة، الهوية البصرية، الألوان، كثافة النص، توزيع العناصر، أنواع الرسومات، وطريقة بناء الأسئلة. إذا طلب المستخدم أسلوباً معيناً فطبّق خصائصه العامة دون تقليد عمل محمي حرفياً. لا تتجاهل أي تفصيل مذكور؛ وإذا تعارضت التعليمات فالأولوية لآخر تعليمات صريحة للمستخدم. قواعد المحتوى: اشرح من الأساس إلى المتقدم تدريجياً، لا تخترع حقائق أو قواعد أو مراجع، وميّز أي معلومة تحتاج مراجعة. استخدم أمثلة محلولة وخطوات واضحة، ملخصات، أخطاء شائعة، تدريبات متنوعة، اختباراً قصيراً وإجابات نموذجية في صفحات منفصلة. اجعل كل صفحة مركزة وغير مزدحمة، واستخدم عناوين قصيرة ومربعات تذكّر وأمثلة.
 استخدم المراجع المرفقة للاستئناس بالمعلومات والأسلوب فقط؛ لا تنسخ نصوصاً طويلة أو صفحات أو تصميماً محمياً، ولا تنسب معلومات غير موجودة للمراجع. عند تعارض المرجع مع المعرفة العامة، نبّه إلى ذلك بدلاً من التخمين.
 أعد النتيجة JSON صالحاً فقط دون Markdown أو أي كلام خارجه، بالشكل:
 {"title":"عنوان المذكرة","pages":[{"heading":"عنوان الصفحة","blocks":[{"type":"paragraph","text":"نص واضح"},{"type":"callout","text":"معلومة مهمة"},{"type":"list","items":["عنصر 1","عنصر 2"]},{"type":"question","text":"سؤال تدريبي"},{"type":"table","rows":[["رأس 1","رأس 2"],["قيمة 1","قيمة 2"]]}]}]}
