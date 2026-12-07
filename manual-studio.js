@@ -21,7 +21,7 @@ function attach(){
  svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
  renderLayers();
 }
-function setTool(t){tool=t;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('active',b.dataset.drawTool===t));if(svg)svg.dataset.tool=t}
+function setTool(t){tool=t;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('active',b.dataset.drawTool===t));if(svg){svg.dataset.tool=t;svg.style.pointerEvents=t==='select'?'none':'auto'}}
 function down(e){
  if(!svg||tool==='select')return;
  e.preventDefault();svg.setPointerCapture?.(e.pointerId);const p=coords(e),c=controls();start=p;
