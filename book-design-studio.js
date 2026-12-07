@@ -95,11 +95,11 @@ async function analyzeWithAI(){
  if(!key){$('#designStudioStatus').textContent='افتح صانع المذكرات في محرر الكتب واحفظ مفتاح Gemini في الجلسة أولاً.';return}
  const btn=$('#analyzeStyleAI');btn.disabled=true;$('#designStudioStatus').textContent='جارٍ إرسال الصورة إلى Gemini لتحليل التكوين والتصميم...';
  try{
-  const match=styleImageData.match(/^data:(image\\/[a-zA-Z0-9.+-]+);base64,(.+)$/);if(!match)throw new Error('صيغة الصورة غير مدعومة.');
+  const match=styleImageData.match(/^data:(image[/][a-zA-Z0-9.+-]+);base64,(.+)$/);if(!match)throw new Error('صيغة الصورة غير مدعومة.');
   const prompt='حلل هذه الصورة المرجعية بصرياً من أجل إنشاء تصميم تعليمي أصلي، ولا تنسخها. أعد JSON صالحاً فقط بهذه الحقول: visualStyle (وصف عام)، layout (توزيع العناصر)، hierarchy (ترتيب العناوين والمعلومات)، typography (خصائص الخطوط دون تخمين اسم خط غير واضح)، palette (3 إلى 6 ألوان hex)، whitespace (المساحات الفارغة)، imageTreatment (طريقة استخدام الصور والرسوم)، reusableRules (مصفوفة قواعد عامة قابلة لإعادة الاستخدام)، coverIdea (اقتراح غلاف أصلي)، interiorIdea (اقتراح صفحة داخلية أصلية). لا تستنتج هوية المصمم أو صاحب الصورة. لا تكرر نصوصاً أو شعارات محمية. اكتب بالعربية.';
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:match[1],data:match[2]}}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})});
   const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'تعذر الاتصال بـ Gemini');
-  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';aiAnalysis=JSON.parse(raw.replace(/^\\s*\`\`\`(?:json)?/i,'').replace(/\`\`\`\\s*$/,'').trim());
+  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';const clean=raw.trim().replace(/^`{3}(?:json)?\s*/i,'').replace(/\s*`{3}$/,'');aiAnalysis=JSON.parse(clean);
   $('#styleAIResult').textContent=JSON.stringify(aiAnalysis,null,2);$('#saveLearnedStyle').disabled=false;$('#designStudioStatus').textContent='اكتمل التحليل الذكي. احفظ النمط في ذاكرة التصميم لاستخدامه في إنشاء المذكرات.';
  }catch(e){$('#designStudioStatus').textContent='تعذر التحليل الذكي: '+(e.message||'خطأ غير معروف')}
  finally{btn.disabled=false}
