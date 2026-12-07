@@ -1,0 +1,78 @@
+/* BOOK GENIUS — automatic study-book creator (user-owned Gemini API key) */
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ui=`
+<section class="ai-maker" id="aiMaker">
+ <h3>✨ صانع المذكرات التلقائي</h3>
+ <p>اكتب فكرتك وحدد الصف، وسيُنشئ الذكاء الاصطناعي مسودة مذكرة مقسّمة إلى صفحات قابلة للتعديل.</p>
+ <div class="ai-grid">
+  <label>اسم المذكرة<input id="aiTitle" placeholder="مثال: English Grammar Master"></label>
+  <label>المادة<input id="aiSubject" placeholder="مثال: اللغة الإنجليزية"></label>
+  <label>الصف الدراسي<input id="aiGrade" placeholder="مثال: الثالث الثانوي المصري"></label>
+  <label>عدد الصفحات التقريبي<select id="aiPages"><option value="4">4 صفحات</option><option value="8" selected>8 صفحات</option><option value="12">12 صفحة</option><option value="16">16 صفحة</option></select></label>
+  <label>ستايل التصميم<select id="aiStyle"><option value="modern">حديث وملوّن</option><option value="academic">أكاديمي منظم</option><option value="minimal">بسيط وأنيق</option><option value="comic">تعليمي كوميك</option></select></label>
+  <label>لغة الشرح<select id="aiLanguage"><option value="Arabic with English examples">عربي مع أمثلة إنجليزية</option><option value="Arabic">العربية</option><option value="English">الإنجليزية</option><option value="Arabic and English">عربي وإنجليزي</option></select></label>
+  <label class="wide">وصف المذكرة بالتفصيل<textarea id="aiPrompt" placeholder="اشرح المطلوب، الموضوعات، مستوى الطلاب، طريقة الشرح، ونوع التدريبات..."></textarea></label>
+  <label class="wide ai-ref-check"><input type="checkbox" id="aiUseRefs" checked> استخدم النصوص المستخرجة من مكتبتي كمراجع</label>
+  <div class="wide ai-key-row"><label>مفتاح Gemini API الخاص بك<input id="aiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Google AI Studio هنا"></label><button class="btn btn-secondary" id="aiKeyToggle" type="button">إظهار</button></div>
+ </div>
+ <div class="ai-actions"><button class="ai-primary" id="aiGenerate">أنشئ المذكرة تلقائياً ✦</button><button class="btn btn-secondary" id="aiSaveKey" type="button">حفظ المفتاح لهذه الجلسة</button></div>
+ <div class="ai-progress" id="aiProgress" role="status" aria-live="polite"></div>
+ <p class="ai-note">الذكاء الاصطناعي يحتاج اتصال إنترنت ومفتاح API من Google AI Studio. المفتاح يُحفظ في ذاكرة الجلسة فقط ولا يُرسل إلا إلى Google. راجع شروط وحدود الاستخدام لدى Google؛ قد تُطبق حدود أو رسوم حسب حسابك. لا تضع بيانات شخصية أو ملفات لا تملك حق استخدامها.</p>
+</section>`;
+function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;}
+function progress(s){const p=$('#aiProgress');if(p)p.textContent=s;if(typeof status==='function')status(s)}
+function makePrompt(refText){
+ const title=$('#aiTitle').value.trim(),subject=$('#aiSubject').value.trim(),grade=$('#aiGrade').value.trim(),goal=$('#aiPrompt').value.trim(),n=$('#aiPages').value,style=$('#aiStyle').value,lang=$('#aiLanguage').value;
+ return `أنت مؤلف مذكرات تعليمية ومصمم مناهج محترف. أنشئ مسودة مذكرة تعليمية عربية احترافية كاملة وفق البيانات:
+العنوان: ${title||'مذكرة تعليمية'}. المادة: ${subject||'غير محددة'}. الصف: ${grade||'غير محدد'}. عدد الصفحات المستهدف: ${n}. اللغة: ${lang}. هوية التصميم: ${style}. طلب المستخدم: ${goal||'أنشئ مذكرة تأسيسية منظمة وممتعة مع شرح وأمثلة وتدريبات.'}
+قواعد المحتوى: اشرح من الأساس إلى المتقدم تدريجياً، لا تخترع حقائق أو قواعد أو مراجع، وميّز أي معلومة تحتاج مراجعة. استخدم أمثلة محلولة وخطوات واضحة، ملخصات، أخطاء شائعة، تدريبات متنوعة، اختباراً قصيراً وإجابات نموذجية في صفحات منفصلة. اجعل كل صفحة مركزة وغير مزدحمة، واستخدم عناوين قصيرة ومربعات تذكّر وأمثلة.
+استخدم المراجع المرفقة للاستئناس بالمعلومات والأسلوب فقط؛ لا تنسخ نصوصاً طويلة أو صفحات أو تصميماً محمياً، ولا تنسب معلومات غير موجودة للمراجع. عند تعارض المرجع مع المعرفة العامة، نبّه إلى ذلك بدلاً من التخمين.
+أعد النتيجة JSON صالحاً فقط دون Markdown أو أي كلام خارجه، بالشكل:
+{"title":"عنوان المذكرة","pages":[{"heading":"عنوان الصفحة","blocks":[{"type":"paragraph","text":"نص واضح"},{"type":"callout","text":"معلومة مهمة"},{"type":"list","items":["عنصر 1","عنصر 2"]},{"type":"question","text":"سؤال تدريبي"},{"type":"table","rows":[["رأس 1","رأس 2"],["قيمة 1","قيمة 2"]]}]}]}
+أنشئ بين 4 و${n} صفحات محتوى، مع مقدمة وخطة/فهرس وشرح وتدريبات ومراجعة وإجابات. لا تستخدم HTML. اجعل النص دقيقاً ومناسباً للمرحلة الدراسية.
+مقتطفات من مكتبة المراجع:
+${refText||'لم يحدد المستخدم مراجع.'}`;
+}
+function pageHtml(p){
+ const blocks=Array.isArray(p.blocks)?p.blocks:[];
+ let h='<h1>'+esc(p.heading||'درس جديد')+'</h1>';
+ for(const b of blocks){
+  if(b.type==='list'&&Array.isArray(b.items))h+='<ul>'+b.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  else if(b.type==='table'&&Array.isArray(b.rows))h+='<table><tbody>'+b.rows.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  else if(b.type==='callout')h+='<blockquote><p>'+esc(b.text)+'</p></blockquote>';
+  else if(b.type==='question')h+='<h3>تدريب</h3><p>'+esc(b.text)+'</p>';
+  else h+='<p>'+esc(b.text||'')+'</p>';
+ }
+ return h;
+}
+async function generate(){
+ const key=$('#aiKey').value.trim()||sessionStorage.getItem('book_gemini_key');
+ if(!key){progress('أدخل مفتاح Gemini API أولاً.');return}
+ const btn=$('#aiGenerate');btn.disabled=true;
+ try{
+  progress('أجهّز المراجع وأرسل طلب إنشاء المذكرة...');
+  let refText='';
+  if($('#aiUseRefs').checked&&typeof all==='function'){
+   const refs=await all('refs');refText=refs.filter(r=>r.text).map(r=>'[مرجع: '+r.name+']\n'+r.text.slice(0,18000)).join('\n\n').slice(0,65000);
+  }
+  const prompt=makePrompt(refText);
+  progress('الذكاء الاصطناعي يكتب المحتوى وينظم الصفحات...');
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error?.message||'تعذر الاتصال بخدمة Gemini');
+  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+  const clean=raw.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+  const result=JSON.parse(clean);
+  if(!Array.isArray(result.pages)||!result.pages.length)throw new Error('النتيجة لا تحتوي على صفحات صالحة. جرّب طلباً أوضح.');
+  if(typeof pages==='undefined'||typeof renderPages!=='function')throw new Error('محرر الصفحات غير جاهز. أعد تحميل التطبيق.');
+  pages=[{html:'<h1>'+esc(result.title||$('#aiTitle').value||'مذكرة تعليمية')+'</h1><p>مذكرة تعليمية تم إنشاؤها بمساعدة الذكاء الاصطناعي.</p><p>المادة: '+esc($('#aiSubject').value)+' — الصف: '+esc($('#aiGrade').value)+'</p><h2>رحلة التعلّم</h2><p>ابدأ بالشرح، ثم طبّق ما تعلمته في التدريبات والمراجعة.</p>',design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}},...result.pages.map(p=>({html:pageHtml(p),design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}}))];
+  activePage=0;$('#bookTitle').value=result.title||$('#aiTitle').value||'مذكرة تعليمية';$('#pageStyle').value=$('#aiStyle').value==='minimal'?'clean':$('#aiStyle').value==='academic'?'study':'modern';
+  delete $('#saveBookBtn').dataset.id;renderPages();progress('اكتملت المسودة: '+pages.length+' صفحات. راجع المعلومات ثم اضغط «حفظ» أو «تصدير PDF».');document.querySelector('.editor-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){console.error(e);progress('لم يكتمل الإنشاء: '+(e.message||'خطأ غير معروف')+'. تأكد من المفتاح والإنترنت وحاول مجدداً.');}
+ finally{btn.disabled=false}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
