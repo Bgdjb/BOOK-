@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="description" content="BOOK GENIUS — مساحة عربية لتعلّم تصميم الكتب وإنشائها">
+<link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>BOOK GENIUS</title>
 </head>
 <body>
@@ -10,12 +11,12 @@
 <section class="hero"><div><p class="eyebrow">استوديو الكتب الذكي</p><h1>من المذكرة إلى <span>كتابك الخاص.</span></h1><p class="hero-copy">اجمع مراجعك، استخرج نصوصها، صمّم صفحاتك، وعدّل كل تفصيلة بنفسك.</p><button class="btn btn-primary" id="newBookBtn">＋ ابدأ كتاباً جديداً</button></div><div class="hero-art" aria-hidden="true"><div class="book-shape"><b>BOOK</b><span>IDEAS INTO PAGES</span><i>✦</i></div></div></section>
 <nav class="tabs" aria-label="أقسام التطبيق"><button class="tab active" data-view="studio">الاستوديو</button><button class="tab" data-view="library">مكتبة التعلّم</button><button class="tab" data-view="editor">محرر الكتب</button></nav>
 <section id="view-studio" class="view">
-<div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>مساحة العمل</h2></div><span class="muted">الإصدار 0.2 — تطوير نشط</span></div>
+<div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>مساحة العمل</h2></div><span class="muted">الإصدار 0.3 — تطوير نشط</span></div>
 <div class="feature-grid"><article class="feature-card"><span class="feature-icon">📚</span><h3>مكتبة المراجع</h3><p>احتفظ بملفات PDF والصور والنصوص على جهازك واستخرج النصوص منها.</p><button class="text-btn" data-go="library">افتح المكتبة ←</button></article><article class="feature-card"><span class="feature-icon">🧠</span><h3>ذاكرة المراجع</h3><p>احفظ النصوص المستخرجة وملاحظاتك لتعود إليها أثناء التأليف.</p><button class="text-btn" data-go="library">ابدأ التعلّم ←</button></article><article class="feature-card"><span class="feature-icon">✍️</span><h3>محرر الصفحات</h3><p>اكتب وعدّل الصفحات ونسّق النصوص واختر قالباً ثم اطبع PDF.</p><button class="text-btn" data-go="editor">افتح المحرر ←</button></article></div>
 <div class="panel recent-panel"><div class="panel-head"><h3>آخر مشاريعك</h3><span id="bookCount" class="counter">0 كتاب</span></div><div id="recentBooks" class="empty-state">لسه مفيش كتب. ابدأ أول مشروع ليك.</div></div>
-<div class="notice"><b>الخصوصية:</b> ملفاتك ومشاريعك محفوظة محلياً في المتصفح. استخراج PDF والصور يحتاج اتصال إنترنت لتحميل أدوات القراءة أول مرة. لا يوجد حالياً اتصال بخدمة ذكاء اصطناعي.</div></section>
-<section id="view-library" class="view hidden"><div class="section-heading"><div><p class="eyebrow">REFERENCE LIBRARY</p><h2>مكتبة التعلّم</h2><p class="muted">الملف الأصلي والنص المستخرج محفوظان محلياً.</p></div></div>
-<div class="upload-zone" id="dropZone"><div class="upload-icon">⇧</div><h3>أضف مرجعاً جديداً</h3><p>PDF أو صورة أو ملف نصي — حتى 35 ميجابايت للملف.</p><label class="btn btn-primary file-label">اختيار الملفات<input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md" multiple></label><small>لن تُرفع ملفاتك إلى خادم خارجي.</small></div>
+<div class="notice"><b>الخصوصية:</b> ملفاتك ومشاريعك محفوظة محلياً في المتصفح. استخراج PDF والصور يحتاج اتصال إنترنت لتحميل أدوات القراءة أول مرة. لا يوجد حالياً اتصال بخدمة ذكاء اصطناعي أو تخزين سحابي.</div></section>
+<section id="view-library" class="view hidden"><div class="section-heading"><div><p class="eyebrow">REFERENCE LIBRARY</p><h2>مكتبة التعلّم</h2><p class="muted">الملف الأصلي والنص المستخرج محفوظان محلياً على هذا الجهاز حالياً.</p></div></div>
+<div class="upload-zone" id="dropZone"><div class="upload-icon">⇧</div><h3>أضف مرجعاً جديداً</h3><p>PDF أو صورة أو ملف نصي — الحد المحلي يعتمد على مساحة المتصفح المتاحة؛ التخزين السحابي الكبير لم يُفعّل بعد.</p><label class="btn btn-primary file-label">اختيار الملفات<input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md" multiple></label><small>لن تُرفع ملفاتك إلى خادم خارجي في هذه النسخة.</small></div>
 <div class="panel"><div class="panel-head"><h3>مراجعك المحفوظة</h3><span id="refCount" class="counter">0 مرجع</span></div><div id="referenceList" class="empty-state">مكتبتك فارغة حالياً.</div></div>
 <div class="panel"><div class="panel-head"><h3>دفتر أفكار التصميم</h3><span class="muted">ملاحظاتك المعتمدة</span></div><textarea id="designNotes" class="notes" placeholder="اكتب ملاحظاتك عن الألوان، شكل العناوين، تقسيم الدروس، الجداول وطريقة عرض الأسئلة..."></textarea><button id="saveNotesBtn" class="btn btn-secondary">حفظ الملاحظات</button></div></section>
 <section id="view-editor" class="view hidden"><div class="section-heading"><div><p class="eyebrow">BOOK EDITOR</p><h2>محرر الكتب</h2><p class="muted">اكتب المحتوى ونسّقه، ثم اطبع أو احفظ نسخة PDF.</p></div></div>
