@@ -1,32 +1,28 @@
 # BOOK GENIUS 📚
 
-Arabic-first PWA for creating and editing study books, collecting PDF/image/text references, and building a reusable design knowledge library.
+Arabic-first PWA for creating and editing study books and keeping source references locally.
 
-## Current MVP (0.1)
-- Responsive Arabic RTL workspace for Android and desktop.
-- Installable PWA shell and basic offline app caching.
-- Local IndexedDB storage for book projects and notes.
-- Multiple editable pages with basic rich-text formatting.
-- Three page styles and browser print-to-PDF export.
-- Reference catalog for PDF, image, Markdown and text files.
-- Text extraction for plain text/Markdown references.
+## Version 0.2
+- Arabic RTL responsive workspace for Android and desktop.
+- Installable PWA shell with offline app caching.
+- IndexedDB local storage for projects, notes, and original reference files.
+- Multi-page rich-text editor with three page themes and print-to-PDF export.
+- Reference library stores original PDF, image, and text files (35 MB per-file guard).
+- PDF text extraction using PDF.js (loaded on demand).
+- Arabic/English image OCR using Tesseract.js (loaded on demand; requires internet for first library download).
+- Extracted text can be previewed and inserted into the book editor.
 
-## Important current limitations
-- PDF and image files are catalogued as references but their content is not yet extracted or stored in this MVP.
-- OCR, PDF parsing, AI-assisted learning, reusable design-pattern extraction, cloud sync and advanced layout controls are planned next.
-- No third-party AI service is called; no API keys are required.
+## Current limitations
+- OCR quality depends on image clarity and language data; scanned PDFs that contain only images may need OCR per page in a later iteration.
+- There is not yet an AI model learning design rules or generating layouts. The library currently stores source files and extracted text for later retrieval.
+- Cloud sync, automatic design-pattern learning, advanced page layout (columns, images, shapes), robust backup/restore, and AI provider integrations remain on the roadmap.
+- PDF/image extraction downloads open-source processing libraries from public CDNs; the user's documents remain in browser storage and are not uploaded by this app.
+
+## Deploy
+The GitHub Actions workflow publishes the static site to the `gh-pages` branch. In the repository, open **Settings → Pages**, select **Deploy from a branch**, choose `gh-pages` and `/ (root)`, then Save. The Pages site URL will appear in that settings panel.
 
 ## Run locally
-Serve this folder over HTTPS or localhost. GitHub Pages is supported. Open `index.html` for a basic preview; PWA installation and service worker require a secure context.
+Serve this folder over HTTPS or localhost. PWA installation and service workers require a secure context.
 
-## Roadmap
-1. PDF text extraction and page previews.
-2. Image OCR and visual design reference capture.
-3. Searchable knowledge memory with source attribution.
-4. Template and component library learned from user-approved references.
-5. Full page layout editor: columns, images, tables, shapes, headers/footers.
-6. Optional AI provider adapters with user-controlled keys and clear free-tier limits.
-7. Export improvements, backups, and optional cloud sync.
-
-## Privacy
-References and projects in this version are kept in the browser's local IndexedDB. Clearing browser site data can remove them. Export/backup support is planned.
+## Privacy and storage
+Files and projects are stored in the browser's IndexedDB on the current device. Clearing browser site data can delete them. Export/backup is not yet implemented; do not use this early version as the only copy of important documents.
