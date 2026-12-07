@@ -3,6 +3,13 @@
 Arabic-first PWA for creating and editing study books and keeping source references locally.
 
 
+## Version 0.7 — Unified AI Provider Hub
+- Added one AI hub for Gemini text generation, OpenRouter free text-model routing, Pollinations text/image generation, and configurable OpenAI-compatible text endpoints.
+- Provider API keys are entered by the user and held in sessionStorage for the current browser session only; no keys are embedded in the repository.
+- Added direct insertion of generated text and image assets into the active book page.
+- Added a PDF action that reuses the existing multi-page print/export pipeline; users choose “Save as PDF” in the browser print dialog.
+- Free availability is not guaranteed: providers may require accounts, keys, quotas, or paid usage. The UI warns users and does not claim unlimited free access.
+
 ## Version 0.6 — Multi-Source Research & Page Management
 - Added a multi-source panel for local extracted references, pasted notes, and user-provided HTTPS reference URLs.
 - Optional Gemini Google Search grounding can return source links; grounded links are shown in the app and appended as a references page when returned by the API.
