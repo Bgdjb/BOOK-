@@ -3,6 +3,13 @@
 Arabic-first PWA for creating and editing study books and keeping source references locally.
 
 
+## Version 0.6 — Multi-Source Research & Page Management
+- Added a multi-source panel for local extracted references, pasted notes, and user-provided HTTPS reference URLs.
+- Optional Gemini Google Search grounding can return source links; grounded links are shown in the app and appended as a references page when returned by the API.
+- Google Search grounding may be subject to provider availability, quotas, and charges; users must review sources and generated educational content before publishing.
+- Added page actions to insert after the current page, duplicate, delete, reorder, and move pages to the beginning or end.
+- Added a non-destructive System Health panel for checking core editor controls, local IndexedDB stores, PWA registration, and connectivity.
+
 ## Version 0.5 — Automatic AI Study-Book Drafts
 - Added an automatic study-book creator inside the book editor.
 - Generates a structured, editable multi-page draft from a user brief using Google Gemini API.
@@ -33,7 +40,7 @@ Arabic-first PWA for creating and editing study books and keeping source referen
 
 ## Current limitations
 - OCR quality depends on image clarity and language data; scanned PDFs that contain only images may need OCR per page in a later iteration.
-- There is not yet an AI model learning design rules or generating layouts. The library currently stores source files and extracted text for later retrieval.
+- The app can analyze saved design references and remember palettes, but it does not yet train a custom model or automatically reproduce complex design systems.
 - Full Photoshop-level pixel editing, advanced crop tools, arbitrary layer panels, cloud sync, robust backup/restore, and AI provider integrations remain on the roadmap.
 - PDF/image extraction downloads open-source processing libraries from public CDNs; the user's documents remain in browser storage and are not uploaded by this app.
 
