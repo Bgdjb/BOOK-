@@ -1,7 +1,7 @@
 {
-  "name": "BOOK GENIUS",
+  "name": "BOOK STUDIO",
   "short_name": "BOOK",
-  "description": "استوديو عربي لتصميم الكتب والمذكرات",
+  "description": "استوديو تعليمي عربي للكتب والتصميم والتعلّم",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
