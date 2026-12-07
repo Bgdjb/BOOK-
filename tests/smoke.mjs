@@ -43,3 +43,6 @@ check(html.includes('book-100-studio.js') && html.includes('book-100-studio.css'
 check(sw.includes('book-100-studio.js') && sw.includes('book-100-studio.css'), 'BOOK tool library is not cached');
 check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'BOOK tool catalog must validate exactly 110 actions');
 check(read('ai-studio.js').includes('aiSourcePickerPanel') && read('ai-studio.js').includes('selected.has(Number(r.id))'), 'Per-reference AI source selection is missing');
+
+check(read('styles.css').includes('max-width:100%') && read('office-ribbon.css').includes('overflow:hidden'), 'Mobile width constraints are missing');
+check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'Tool count guard missing');
