@@ -48,6 +48,9 @@ function makePrompt(refText,styleText){
 أعد النتيجة JSON صالحاً فقط دون Markdown أو أي كلام خارجه، بالشكل:
 {"title":"عنوان المذكرة","pages":[{"heading":"عنوان الصفحة","blocks":[{"type":"paragraph","text":"نص واضح"},{"type":"callout","text":"معلومة مهمة"},{"type":"list","items":["عنصر 1","عنصر 2"]},{"type":"question","text":"سؤال تدريبي"},{"type":"table","rows":[["رأس 1","رأس 2"],["قيمة 1","قيمة 2"]]}]}]}
 أنشئ بين 4 و${n} صفحات محتوى، مع مقدمة وخطة/فهرس وشرح وتدريبات ومراجعة وإجابات. لا تستخدم HTML. اجعل النص دقيقاً ومناسباً للمرحلة الدراسية.
+قواعد التصميم المستفادة من صور المراجع التي حللها المستخدم (استخدمها كقواعد عامة لتصميم أصلي، ولا تنسخ أي تصميم):
+${styleText||'لا توجد أنماط محفوظة بعد.'}
+
 مقتطفات من مكتبة المراجع:
 ${refText||'لم يحدد المستخدم مراجع.'}`;
 }
@@ -69,7 +72,10 @@ async function generate(){
  const btn=$('#aiGenerate');btn.disabled=true;
  try{
   progress('أجهّز المراجع وأرسل طلب إنشاء المذكرة...');
-  let refText='';
+  let refText='',styleText='';
+  const savedSettings=await all('settings');
+  const styleMemory=savedSettings.find(x=>x.id===21);
+  styleText=(styleMemory?.styles||[]).slice(-6).map((x,i)=>'نمط '+(i+1)+': '+JSON.stringify({source:x.source,palette:x.palette,features:x.features,analysis:x.aiAnalysis,notes:x.notes})).join('\\n');
   if($('#aiUseRefs').checked&&typeof all==='function'){
    const refs=await all('refs');refText=refs.filter(r=>r.text).map(r=>'[مرجع: '+r.name+']\n'+r.text.slice(0,18000)).join('\n\n').slice(0,65000);
   }
