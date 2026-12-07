@@ -1,0 +1,82 @@
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+let referenceImage='';
+let palette=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mount(){
+ const editor=$('#view-editor');if(!editor||$('#bookDesignStudio'))return;
+ const panel=document.createElement('section');panel.id='bookDesignStudio';panel.className='design-studio panel';
+ panel.innerHTML=`
+ <div class="panel-head"><div><h3>🎨 استوديو تصميم الغلاف والفريمات والمحتوى</h3><p class="muted">ثلاثة مسارات مستقلة للتصميم + ذاكرة ألوان تتعلم من مراجعك.</p></div></div>
+ <div class="design-mode-row">
+  <button type="button" class="btn btn-secondary" data-mode="cover">📕 تصميم غلاف</button>
+  <button type="button" class="btn btn-secondary" data-mode="frame">▣ فريم فقط</button>
+  <button type="button" class="btn btn-secondary" data-mode="content">📄 تصميم المضمون</button>
+ </div>
+ <div class="design-cover-tools">
+  <label>عنوان الغلاف<input id="coverTitle" class="title-input" value="عنوان الكتاب"></label>
+  <label>العنوان الفرعي<input id="coverSubtitle" class="title-input" placeholder="المادة أو وصف الكتاب"></label>
+  <label>اسم المؤلف<input id="coverAuthor" class="title-input" placeholder="إعداد: ..."></label>
+  <label>نمط الغلاف<select id="coverPreset" class="title-input"><option value="midnight">ليلي أنيق</option><option value="academic">أكاديمي</option><option value="comic">كوميك تعليمي</option><option value="minimal">Minimal</option><option value="geometry">هندسي</option></select></label>
+  <label class="file-label btn btn-secondary">إضافة صورة للغلاف<input id="coverImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <button id="createCover" class="btn btn-primary" type="button">إنشاء / تحديث الغلاف</button>
+ </div>
+ <div class="design-reference-tools">
+  <h4>🧠 ذاكرة التصميم — حلّل مرجعاً من Pinterest أو Canva</h4>
+  <p class="muted">نزّل صورة تملك حق استخدامها أو لديك إذن بها، ثم ارفعها هنا. BOOK يستخرج لوحة الألوان ويخزن تفضيلات التصميم على جهازك.</p>
+  <label class="file-label btn btn-secondary">اختيار صورة مرجعية<input id="styleReferenceImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>ملاحظاتك عن التصميم<textarea id="styleReferenceNotes" class="notes" placeholder="مثلاً: عنوان كبير، مساحة بيضاء، لونان أساسيان، رسومات بسيطة..."></textarea></label>
+  <div id="stylePalette" class="style-palette"><span class="muted">ارفع صورة لتحليل ألوانها.</span></div>
+  <div class="design-mode-row"><button id="analyzeStyle" class="btn btn-primary" type="button">تحليل الصورة</button><button id="applyPalette" class="btn btn-secondary" type="button" disabled>تطبيق الألوان على الصفحة</button><button id="saveLearnedStyle" class="btn btn-secondary" type="button" disabled>حفظ في ذاكرة التصميم</button></div>
+  <div id="styleMemoryList" class="style-memory-list"></div>
+  <p id="designStudioStatus" class="muted" role="status"></p>
+ </div>`;
+ const heading=editor.querySelector('.section-heading');heading.insertAdjacentElement('afterend',panel);
+ panel.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>createMode(b.dataset.mode)));
+ $('#coverImage').addEventListener('change',e=>readImage(e.target.files[0],v=>{referenceImage=v;$('#designStudioStatus').textContent='صورة الغلاف جاهزة.'}));
+ $('#styleReferenceImage').addEventListener('change',e=>{referenceImage='';readImage(e.target.files[0],v=>{referenceImage=v;$('#designStudioStatus').textContent='الصورة المرجعية جاهزة للتحليل.'})});
+ $('#createCover').addEventListener('click',makeCover);
+ $('#analyzeStyle').addEventListener('click',analyzeReference);
+ $('#applyPalette').addEventListener('click',applyColors);
+ $('#saveLearnedStyle').addEventListener('click',saveStyle);
+ renderMemory();
+}
+function readImage(file,done){if(!file)return;if(file.size>8*1024*1024){$('#designStudioStatus').textContent='الصورة أكبر من 8 ميجابايت. اختر صورة أصغر.';return}const r=new FileReader();r.onload=()=>done(String(r.result));r.onerror=()=>$('#designStudioStatus').textContent='تعذرت قراءة الصورة.';r.readAsDataURL(file)}
+function createMode(mode){
+ if(typeof capturePage==='function')capturePage();
+ if(mode==='cover'){makeCover();return}
+ if(mode==='frame'){pages.push({mode:'frame',html:'<p><br></p>',design:{frame:$('#frameStyle')?.value==='none'?'double':($('#frameStyle')?.value||'double'),frameColor:$('#frameColor')?.value||'#315b59',pageSize:$('#pageSize')?.value||'a4'}})}
+ else pages.push({mode:'content',html:'<h1>عنوان القسم</h1><p>اكتب المحتوى التعليمي هنا...</p><h2>الفكرة الأساسية</h2><p>الشرح والأمثلة والتدريبات.</p>',design:{frame:$('#frameStyle')?.value||'simple',frameColor:$('#frameColor')?.value||'#315b59',pageSize:$('#pageSize')?.value||'a4'}});
+ activePage=pages.length-1;renderPages();$('#designStudioStatus').textContent=mode==='frame'?'تم إنشاء صفحة فريم فقط.': 'تم إنشاء صفحة للمحتوى.';
+}
+function makeCover(){
+ if(typeof capturePage==='function')capturePage();
+ const title=$('#coverTitle').value.trim()||'عنوان الكتاب',sub=$('#coverSubtitle').value.trim(),author=$('#coverAuthor').value.trim(),preset=$('#coverPreset').value;
+ const themes={midnight:'linear-gradient(145deg,#101827,#263b5b 55%,#735c8c)',academic:'linear-gradient(145deg,#f4ead7,#d8e5dc)',comic:'linear-gradient(145deg,#f6d44b,#f08c52 55%,#e65f71)',minimal:'linear-gradient(145deg,#f7f7f4,#dfe7e7)',geometry:'linear-gradient(145deg,#142e36,#267c79 55%,#e0aa54)'};
+ const dark=preset==='midnight'||preset==='geometry',color=dark?'#fff':'#172033';
+ const image=referenceImage&&referenceImage.startsWith('data:image/')?'<img class="book-cover-image" src="'+referenceImage+'" alt="صورة الغلاف">':'';
+ const html='<div class="book-cover cover-'+preset+'" style="--cover-bg:'+themes[preset]+';--cover-ink:'+color+'">'+image+'<div class="cover-orbit"></div><div class="cover-kicker">BOOK GENIUS • '+(sub?'EDUCATION':'LEARNING')+'</div><div class="cover-title">'+esc(title)+'</div><div class="cover-subtitle">'+esc(sub)+'</div><div class="cover-author">'+esc(author)+'</div><div class="cover-footer">LEARN • CREATE • GROW</div></div>';
+ const current=pages[activePage];
+ if(current&&current.mode==='cover'){current.html=html;current.design={...(current.design||{}),frame:'none',pageSize:$('#pageSize')?.value||'a4'}}
+ else {pages.push({mode:'cover',html,design:{frame:'none',pageSize:$('#pageSize')?.value||'a4'}});activePage=pages.length-1}
+ renderPages();$('#designStudioStatus').textContent='تم إنشاء الغلاف. يمكنك تعديل النص داخل الصفحة ثم حفظ الكتاب.';
+}
+function analyzeReference(){
+ if(!referenceImage||!referenceImage.startsWith('data:image/')){$('#designStudioStatus').textContent='ارفع صورة مرجعية أولاً.';return}
+ const img=new Image();img.onload=()=>{
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=48;canvas.height=48;ctx.drawImage(img,0,0,48,48);
+  const data=ctx.getImageData(0,0,48,48).data,buckets=new Map();
+  for(let i=0;i<data.length;i+=16){const r=Math.round(data[i]/32)*32,g=Math.round(data[i+1]/32)*32,b=Math.round(data[i+2]/32)*32,k=[Math.min(255,r),Math.min(255,g),Math.min(255,b)].map(x=>x.toString(16).padStart(2,'0')).join('');buckets.set('#'+k,(buckets.get('#'+k)||0)+1)}
+  palette=[...buckets.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);canvas.width=0;canvas.height=0;
+  $('#stylePalette').replaceChildren();palette.forEach(c=>{const sw=document.createElement('button');sw.type='button';sw.className='palette-swatch';sw.style.background=c;sw.title=c;sw.addEventListener('click',()=>{if($('#frameColor'))$('#frameColor').value=c});$('#stylePalette').append(sw)});
+  $('#applyPalette').disabled=false;$('#saveLearnedStyle').disabled=false;$('#designStudioStatus').textContent='تم تحليل الصورة واستخراج '+palette.length+' ألوان أساسية. التحليل لوني/بصري وليس نسخاً للتصميم.';
+ };img.onerror=()=>$('#designStudioStatus').textContent='تعذر تحليل الصورة.';img.src=referenceImage;
+}
+function applyColors(){if(!palette.length)return;const chosen=palette[0];if($('#frameColor'))$('#frameColor').value=chosen;if($('#frameStyle'))$('#frameStyle').value='simple';const p=pages[activePage];if(p){p.design={...(p.design||{}),frame:'simple',frameColor:chosen};renderPages()}$('#designStudioStatus').textContent='تم تطبيق اللون الأساسي على إطار الصفحة الحالية.'}
+async function saveStyle(){
+ try{const settings=await all('settings'),old=settings.find(x=>x.id===21)||{id:21,styles:[]};old.styles=old.styles||[];old.styles.push({id:Date.now(),name:'مرجع تصميم '+(old.styles.length+1),palette:[...palette],notes:$('#styleReferenceNotes').value.trim(),createdAt:new Date().toISOString()});await put('settings',old);$('#designStudioStatus').textContent='تم حفظ خصائص المرجع في ذاكرة التصميم المحلية.';renderMemory()}catch(e){$('#designStudioStatus').textContent='تعذر حفظ ذاكرة التصميم: '+e.message}
+}
+async function renderMemory(){try{const settings=await all('settings'),data=settings.find(x=>x.id===21),host=$('#styleMemoryList');if(!host)return;host.replaceChildren();(data?.styles||[]).slice(-8).reverse().forEach(item=>{const row=document.createElement('div');row.className='style-memory-row';const title=document.createElement('b');title.textContent=item.name;const notes=document.createElement('small');notes.textContent=item.notes||'لوحة ألوان محفوظة';const sw=document.createElement('div');sw.className='style-memory-swatches';(item.palette||[]).forEach(c=>{const s=document.createElement('i');s.style.background=c;sw.append(s)});row.append(title,notes,sw);host.append(row)})}catch(e){}}
+function init(){mount()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
