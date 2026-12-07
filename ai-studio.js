@@ -39,7 +39,7 @@ function setupDictation(){
  };
 }
 function progress(s){const p=$('#aiProgress');if(p)p.textContent=s;if(typeof status==='function')status(s)}
-function makePrompt(refText){
+function makePrompt(refText,styleText){
  const title=$('#aiTitle').value.trim(),subject=$('#aiSubject').value.trim(),grade=$('#aiGrade').value.trim(),goal=$('#aiPrompt').value.trim(),n=$('#aiPages').value,style=$('#aiStyle').value,lang=$('#aiLanguage').value;
  return `أنت مؤلف مذكرات تعليمية ومصمم مناهج محترف. أنشئ مسودة مذكرة تعليمية عربية احترافية كاملة وفق البيانات:
 العنوان: ${title||'مذكرة تعليمية'}. المادة: ${subject||'غير محددة'}. الصف: ${grade||'غير محدد'}. عدد الصفحات المستهدف: ${n}. اللغة: ${lang}. هوية التصميم: ${style}. تعليمات المستخدم التفصيلية (يجب اتباعها بدقة، وهي المرجع الأول لاختيارات الأسلوب والتصميم): ${goal||'أنشئ مذكرة تأسيسية منظمة وممتعة مع شرح وأمثلة وتدريبات.'}
@@ -73,7 +73,7 @@ async function generate(){
   if($('#aiUseRefs').checked&&typeof all==='function'){
    const refs=await all('refs');refText=refs.filter(r=>r.text).map(r=>'[مرجع: '+r.name+']\n'+r.text.slice(0,18000)).join('\n\n').slice(0,65000);
   }
-  const prompt=makePrompt(refText);
+  const prompt=makePrompt(refText,styleText);
   progress('الذكاء الاصطناعي يكتب المحتوى وينظم الصفحات...');
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}})});
   const data=await response.json();
