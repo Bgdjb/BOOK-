@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/multi-source-studio]
+    branches: [main, feature/multi-source-studio]
   workflow_dispatch:
 permissions:
   contents: read
