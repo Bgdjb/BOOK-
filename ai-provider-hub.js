@@ -6,7 +6,7 @@ const KEY='book_ai_hub_v1';
 const providers={
  gemini:{label:'Gemini',kind:'text',free:'نص: تتوفر مستويات مجانية محدودة لبعض النماذج؛ راجع حدود حسابك.',keyLabel:'مفتاح Google AI Studio',model:'gemini-2.5-flash'},
  openrouter:{label:'OpenRouter Free',kind:'text',free:'النماذج المجانية محدودة بالطلبات والتوفر؛ اختر openrouter/free.',keyLabel:'مفتاح OpenRouter',model:'openrouter/free'},
- pollinations:{label:'Pollinations',kind:'both',free:'يتطلب مفتاحًا؛ الإتاحة والحدود والنماذج قد تتغير.',keyLabel:'مفتاح Pollinations',model:'openai'},
+ pollinations:{label:'Pollinations',kind:'both',free:'يتطلب مفتاحًا؛ الإتاحة والحدود والنماذج قد تتغير.',keyLabel:'مفتاح Pollinations Pay المؤقت (sk_)',model:'openai/gpt-5.4-nano'},
  custom:{label:'مزود متوافق مع OpenAI',kind:'text',free:'قد يكون مجانيًا أو مدفوعًا حسب المزود.',keyLabel:'مفتاح المزود',model:''}
 };
 const state=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||'{}')}catch{return {}}};
@@ -37,13 +37,13 @@ function mount(){
  $('#aihProvider').addEventListener('change',()=>{const p=$('#aihProvider').value;$('#aihModel').value=providers[p].model;updateProvider()});
  $('#aihSave').onclick=()=>{const v=read();save(v);status('تم حفظ الإعدادات في ذاكرة الجلسة الحالية فقط.')};
  $('#aihClear').onclick=()=>{sessionStorage.removeItem(KEY);$('#aihKey').value='';$('#aihBase').value='';status('تم مسح مفاتيح مركز الذكاء الاصطناعي من الجلسة الحالية.')};
- host.querySelectorAll('[data-aih-mode]').forEach(b=>b.onclick=()=>{host.dataset.mode=b.dataset.aihMode;host.querySelectorAll('[data-aih-mode]').forEach(x=>x.classList.toggle('active',x===b));$('#aihRun').textContent=b.dataset.aihMode==='pdf'?'فتح إعدادات PDF والطباعة':b.dataset.aihMode==='image'?'إنشاء صورة':'إنشاء نص';});
+ host.querySelectorAll('[data-aih-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.aihMode;host.dataset.mode=mode;host.querySelectorAll('[data-aih-mode]').forEach(x=>x.classList.toggle('active',x===b));if($('#aihProvider').value==='pollinations')$('#aihModel').value=mode==='image'?'black-forest-labs/flux.1-schnell':'openai/gpt-5.4-nano';$('#aihRun').textContent=mode==='pdf'?'فتح إعدادات PDF والطباعة':mode==='image'?'إنشاء صورة':'إنشاء نص';});
  host.querySelector('[data-aih-mode="text"]').click();
  $('#aihRun').onclick=run;
 }
 function read(){return {provider:$('#aihProvider').value,key:$('#aihKey').value.trim(),model:$('#aihModel').value.trim(),base:$('#aihBase').value.trim()}}
 function status(t){const el=$('#aihStatus');if(el)el.textContent=t}
-function updateProvider(){const p=$('#aihProvider').value,info=providers[p];$('#aihProviderNote').textContent=info.free;$('#aihBaseWrap').hidden=p!=='custom';$('#aihModel').placeholder=info.model||'اسم النموذج';}
+function updateProvider(){const p=$('#aihProvider').value,info=providers[p];$('#aihProviderNote').textContent=info.free+(p==='pollinations'?' استخدم مفتاحًا مؤقتًا صادرًا بعد موافقة Pollinations Pay (OAuth)، وليس مفتاح حساب إداري طويل الأجل.':'' );$('#aihBaseWrap').hidden=p!=='custom';$('#aihModel').placeholder=info.model||'اسم النموذج';}
 function currentText(){return $('#aihPrompt').value.trim()}
 function addText(text){if(!Array.isArray(pages)||typeof renderPages!=='function'){status('المحرر غير جاهز. افتح صفحة التحرير أولًا.');return}
  const p=pages[activePage||0];if(!p)return;
