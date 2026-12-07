@@ -8,7 +8,7 @@ let imageInput,selectedObject=null;
 function current(){return pages[activePage]||(pages[activePage]={html:'<p></p>'});}
 function readControls(){
  const p=current();
- p.design={frame:$('#frameStyle')?.value||p.design?.frame||'none',frameColor:$('#frameColor')?.value||p.design?.frameColor||'#315b59',watermark:$('#watermarkText')?.value??p.design?.watermark??'',wmOpacity:Number($('#watermarkOpacity')?.value??p.design?.wmOpacity??12),wmAngle:Number($('#watermarkAngle')?.value??p.design?.wmAngle??-32),wmColor:$('#watermarkColor')?.value||p.design?.wmColor||'#24364b',wmSize:Number($('#watermarkSize')?.value??p.design?.wmSize??48),pageSize:$('#pageSize')?.value||p.design?.pageSize||'a4'});
+ p.design={frame:$('#frameStyle')?.value||p.design?.frame||'none',frameColor:$('#frameColor')?.value||p.design?.frameColor||'#315b59',watermark:$('#watermarkText')?.value??p.design?.watermark??'',wmOpacity:Number($('#watermarkOpacity')?.value??p.design?.wmOpacity??12),wmAngle:Number($('#watermarkAngle')?.value??p.design?.wmAngle??-32),wmColor:$('#watermarkColor')?.value||p.design?.wmColor||'#24364b',wmSize:Number($('#watermarkSize')?.value??p.design?.wmSize??48),pageSize:$('#pageSize')?.value||p.design?.pageSize||'a4'};
 }
 function applyDesign(){
  const el=page(); if(!el)return;
