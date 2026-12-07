@@ -20,7 +20,7 @@ function applyDesign(){
  el.style.setProperty('--wm-color',d.wmColor);
  el.style.setProperty('--wm-size',d.wmSize+'px');
  el.classList.remove('page-a4','page-a5','page-letter','page-square');
- el.classList.add('page-'+d.pageSize);
+ el.classList.add('page-'+d.pageSize);\n el.style.lineHeight=current().lineHeight||'';
  for(const [id,v] of Object.entries({frameStyle:d.frame,frameColor:d.frameColor,watermarkText:d.watermark,watermarkOpacity:d.wmOpacity,watermarkAngle:d.wmAngle,watermarkColor:d.wmColor,watermarkSize:d.wmSize,pageSize:d.pageSize})){const c=$('#'+id);if(c&&document.activeElement!==c)c.value=v}
 }
 const baseRender=renderPages;
