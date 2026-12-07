@@ -18,6 +18,15 @@ const ui=`
   <label class="wide ai-ref-check"><input type="checkbox" id="aiUseRefs" checked> استخدم النصوص المستخرجة من مكتبتي كمراجع</label>
   <div class="wide ai-key-row"><label>مفتاح Gemini API الخاص بك<input id="aiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Google AI Studio هنا"></label><button class="btn btn-secondary" id="aiKeyToggle" type="button">إظهار</button></div>
  </div>
+ <section class="ai-multi-source">
+  <h4>🔎 مصادر متعددة للمذكرة</h4>
+  <p class="ai-note">اجمع مراجع مكتبتك مع ملاحظاتك وروابطك. عند تفعيل البحث، قد يستخدم Gemini بحث Google؛ راجع المصادر قبل اعتماد المحتوى.</p>
+  <label>ملاحظات أو نصوص من مصادر إضافية<textarea id="aiExtraSources" rows="4" placeholder="الصق مقتطفات من كتاب أو شرح أو ملاحظاتك هنا. اكتب اسم المصدر قبل كل مقتطف."></textarea></label>
+  <label>روابط المراجع (رابط في كل سطر)<textarea id="aiSourceUrls" rows="3" placeholder="https://example.com/reference"></textarea></label>
+  <label class="ai-ref-check"><input type="checkbox" id="aiUseWeb"> استخدم بحث Google لتدعيم المعلومات وإظهار روابط المصادر (قد يخضع لحدود أو رسوم المزود)</label>
+  <div id="aiSourcesOutput" class="ai-sources-output" aria-live="polite"></div>
+  <div id="aiSearchSuggestions" class="ai-search-suggestions"></div>
+ </section>
  <div class="ai-actions"><button class="ai-primary" id="aiGenerate">أنشئ المذكرة تلقائياً ✦</button><button class="btn btn-secondary" id="aiSaveKey" type="button">حفظ المفتاح لهذه الجلسة</button></div>
  <div class="ai-progress" id="aiProgress" role="status" aria-live="polite"></div>
  <p class="ai-note">الذكاء الاصطناعي يحتاج اتصال إنترنت ومفتاح API من Google AI Studio. المفتاح يُحفظ في ذاكرة الجلسة فقط ولا يُرسل إلا إلى Google. راجع شروط وحدود الاستخدام لدى Google؛ قد تُطبق حدود أو رسوم حسب حسابك. لا تضع بيانات شخصية أو ملفات لا تملك حق استخدامها.</p>
@@ -73,25 +82,41 @@ async function generate(){
  try{
   progress('أجهّز المراجع وأرسل طلب إنشاء المذكرة...');
   let refText='',styleText='';
+  const manualSourceText=$('#aiExtraSources')?.value.trim()||'';
+  const enteredUrls=($('#aiSourceUrls')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).filter(x=>{try{return new URL(x).protocol==='https:'}catch{return false}});
+  const useWebSearch=!!$('#aiUseWeb')?.checked;
   const savedSettings=await all('settings');
   const styleMemory=savedSettings.find(x=>x.id===21);
   styleText=(styleMemory?.styles||[]).slice(-6).map((x,i)=>'نمط '+(i+1)+': '+JSON.stringify({source:x.source,palette:x.palette,features:x.features,analysis:x.aiAnalysis,notes:x.notes})).join('\\n');
   if($('#aiUseRefs').checked&&typeof all==='function'){
-   const refs=await all('refs');refText=refs.filter(r=>r.text).map(r=>'[مرجع: '+r.name+']\n'+r.text.slice(0,18000)).join('\n\n').slice(0,65000);
+   const refs=await all('refs');refText=refs.filter(r=>r.text).map(r=>'[مرجع محلي: '+r.name+']\n'+r.text.slice(0,18000)).join('\n\n').slice(0,65000);
   }
+  if(manualSourceText)refText+='\n\n[ملاحظات ومقتطفات إضافية أدخلها المستخدم]\n'+manualSourceText.slice(0,22000);
+  if(enteredUrls.length)refText+='\n\n[روابط مرجعية أدخلها المستخدم؛ لا تعتبرها مصادر تم التحقق منها إلا إذا ظهرت ضمن بيانات الاستشهاد]\n'+enteredUrls.join('\n');
   const prompt=makePrompt(refText,styleText);
-  progress('الذكاء الاصطناعي يكتب المحتوى وينظم الصفحات...');
-  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}})});
+  progress(useWebSearch?'الذكاء الاصطناعي يبحث ويقارن المصادر ثم يكتب المذكرة...':'الذكاء الاصطناعي يكتب المحتوى من المراجع المختارة...');
+  const requestBody={contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:useWebSearch?1:0.55,responseMimeType:'application/json'}};
+  if(useWebSearch)requestBody.tools=[{google_search:{}}];
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(requestBody)});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error?.message||'تعذر الاتصال بخدمة Gemini');
-  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
-  const clean=raw.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+  const candidate=data.candidates?.[0]||{};
+  const raw=candidate.content?.parts?.map(p=>p.text||'').join('')||'';
+  const clean=raw.replace(/^\s*\x60\x60\x60(?:json)?/i,'').replace(/\x60\x60\x60\s*$/,'').trim();
   const result=JSON.parse(clean);
+  const grounding=candidate.groundingMetadata||candidate.grounding_metadata||{};
+  const groundedSources=(grounding.groundingChunks||grounding.grounding_chunks||[]).map(item=>item.web||item.retrievedContext||item.retrieved_context||null).filter(Boolean).map(item=>({title:item.title||item.uri||'مصدر على الإنترنت',url:item.uri||item.sourceUri||item.source_uri||''})).filter(item=>{try{return new URL(item.url).protocol==='https:'}catch{return false}});
+  const uniqueSources=[...new Map(groundedSources.map(s=>[s.url,s])).values()];
+  const suggestions=grounding.searchEntryPoint?.renderedContent||grounding.search_entry_point?.rendered_content||'';
+  const sourceHost=$('#aiSourcesOutput'),suggestionHost=$('#aiSearchSuggestions');
+  if(sourceHost){sourceHost.replaceChildren();if(uniqueSources.length){const title=document.createElement('b');title.textContent='مصادر البحث التي أعادها Gemini';sourceHost.append(title);uniqueSources.forEach(s=>{const link=document.createElement('a');link.href=s.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=s.title;sourceHost.append(link)})}else{sourceHost.textContent=useWebSearch?'لم تُرجع الخدمة بيانات استشهاد قابلة للعرض لهذه المحاولة.':'لم يتم تشغيل البحث على الإنترنت؛ أضيفت المراجع المحلية والنصوص التي أدخلتها فقط.'}}
+  if(suggestionHost){suggestionHost.replaceChildren();if(suggestions){const wrap=document.createElement('div');wrap.className='google-search-suggestions';wrap.innerHTML=suggestions;suggestionHost.append(wrap)}}
   if(!Array.isArray(result.pages)||!result.pages.length)throw new Error('النتيجة لا تحتوي على صفحات صالحة. جرّب طلباً أوضح.');
   if(typeof pages==='undefined'||typeof renderPages!=='function')throw new Error('محرر الصفحات غير جاهز. أعد تحميل التطبيق.');
-  pages=[{html:'<h1>'+esc(result.title||$('#aiTitle').value||'مذكرة تعليمية')+'</h1><p>مذكرة تعليمية تم إنشاؤها بمساعدة الذكاء الاصطناعي.</p><p>المادة: '+esc($('#aiSubject').value)+' — الصف: '+esc($('#aiGrade').value)+'</p><h2>رحلة التعلّم</h2><p>ابدأ بالشرح، ثم طبّق ما تعلمته في التدريبات والمراجعة.</p>',design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}},...result.pages.map(p=>({html:pageHtml(p),design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}}))];
+  const referencesPage=uniqueSources.length?{html:'<h1>المصادر والمراجع</h1><p>روابط الاستشهاد التي أعادها البحث لهذه المسودة:</p><ol>'+uniqueSources.map(s=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a></li>').join('')+'</ol>',design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}}:null;
+  pages=[{html:'<h1>'+esc(result.title||$('#aiTitle').value||'مذكرة تعليمية')+'</h1><p>مذكرة تعليمية تم إنشاؤها بمساعدة الذكاء الاصطناعي.</p><p>المادة: '+esc($('#aiSubject').value)+' — الصف: '+esc($('#aiGrade').value)+'</p><h2>رحلة التعلّم</h2><p>ابدأ بالشرح، ثم طبّق ما تعلمته في التدريبات والمراجعة.</p>',design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}},...result.pages.map(p=>({html:pageHtml(p),design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}})),...(referencesPage?[referencesPage]:[])];
   activePage=0;$('#bookTitle').value=result.title||$('#aiTitle').value||'مذكرة تعليمية';$('#pageStyle').value=$('#aiStyle').value==='minimal'?'clean':$('#aiStyle').value==='academic'?'study':'modern';
-  delete $('#saveBookBtn').dataset.id;renderPages();progress('اكتملت المسودة: '+pages.length+' صفحات. راجع المعلومات ثم اضغط «حفظ» أو «تصدير PDF».');document.querySelector('.editor-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});
+  delete $('#saveBookBtn').dataset.id;renderPages();progress('اكتملت المسودة: '+pages.length+' صفحات. '+(uniqueSources.length?'أُضيفت '+uniqueSources.length+' مصادر موثقة. ':'')+'راجع المعلومات ثم اضغط «حفظ» أو «تصدير PDF».');document.querySelector('.editor-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){console.error(e);progress('لم يكتمل الإنشاء: '+(e.message||'خطأ غير معروف')+'. تأكد من المفتاح والإنترنت وحاول مجدداً.');}
  finally{btn.disabled=false}
 }
