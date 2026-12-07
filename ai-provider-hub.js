@@ -45,11 +45,11 @@ function read(){return {provider:$('#aihProvider').value,key:$('#aihKey').value.
 function status(t){const el=$('#aihStatus');if(el)el.textContent=t}
 function updateProvider(){const p=$('#aihProvider').value,info=providers[p];$('#aihProviderNote').textContent=info.free;$('#aihBaseWrap').hidden=p!=='custom';$('#aihModel').placeholder=info.model||'اسم النموذج';}
 function currentText(){return $('#aihPrompt').value.trim()}
-function addText(text){if(!Array.isArray(window.pages)||typeof window.renderPages!=='function'){status('المحرر غير جاهز. افتح صفحة التحرير أولًا.');return}
- const p=window.pages[window.activePage||0];if(!p)return;
+function addText(text){if(!Array.isArray(pages)||typeof renderPages!=='function'){status('المحرر غير جاهز. افتح صفحة التحرير أولًا.');return}
+ const p=pages[activePage||0];if(!p)return;
  const safe=esc(text).split(/\n{2,}/).map(x=>'<p>'+x.replace(/\n/g,'<br>')+'</p>').join('');
  p.html=(p.html||'')+'<section class="ai-generated-content"><h2>محتوى مولّد بالذكاء الاصطناعي</h2>'+safe+'</section>';
- window.renderPages();status('أُضيف النص إلى الصفحة الحالية. راجعه ثم احفظ الكتاب.');
+ renderPages();status('أُضيف النص إلى الصفحة الحالية. راجعه ثم احفظ الكتاب.');
 }
 async function chat(c,prompt){
  if(!c.key)throw Error('أدخل مفتاح API الخاص بالمزود.');
@@ -73,15 +73,15 @@ async function image(c,prompt){
  if(!r.ok){let msg='فشل توليد الصورة ('+r.status+').';try{const d=await r.json();msg=d.error||d.message||msg}catch{}throw Error(msg)}
  const blob=await r.blob();if(!blob.type.startsWith('image/'))throw Error('الخدمة لم تُرجع ملف صورة.');
  const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)});
- if(!Array.isArray(window.pages)||!window.pages[window.activePage||0])throw Error('افتح محرر الصفحات أولًا.');
- const p=window.pages[window.activePage||0];p.html=(p.html||'')+'<figure class="ai-generated-image"><img src="'+data+'" alt="'+esc(prompt)+'"><figcaption>صورة مولّدة بمساعدة الذكاء الاصطناعي</figcaption></figure>';
- window.renderPages();return 'تم إدراج الصورة داخل الصفحة الحالية. احفظ الكتاب للاحتفاظ بها.';
+ if(!Array.isArray(pages)||!pages[activePage||0])throw Error('افتح محرر الصفحات أولًا.');
+ const p=pages[activePage||0];p.html=(p.html||'')+'<figure class="ai-generated-image"><img src="'+data+'" alt="'+esc(prompt)+'"><figcaption>صورة مولّدة بمساعدة الذكاء الاصطناعي</figcaption></figure>';
+ renderPages();return 'تم إدراج الصورة داخل الصفحة الحالية. احفظ الكتاب للاحتفاظ بها.';
 }
 async function run(){
  const mode=$('#aiProviderHub').dataset.mode||'text',prompt=currentText(),c=read();if(mode!=='pdf'&&!prompt){status('اكتب وصفًا أو طلبًا أولًا.');return}
  const btn=$('#aihRun');btn.disabled=true;$('#aihResult').replaceChildren();
  try{
-  if(mode==='pdf'){if(typeof window.print!=='function')throw Error('الطباعة غير مدعومة في هذا المتصفح.');if(typeof window.capturePage==='function')window.capturePage();if(typeof window.renderPages==='function')window.renderPages();window.print();status('تم فتح نافذة الطباعة. اختر «حفظ كملف PDF» من خيارات الطابعة.');return}
+  if(mode==='pdf'){if(typeof renderPages!=='function'||!$('#exportBtn'))throw Error('أداة تصدير PDF غير متاحة.');$('#exportBtn').click();status('تم فتح نافذة التصدير الحالية. اختر «حفظ كملف PDF» من خيارات الطباعة.');return}
   if(mode==='image'){status('جارٍ طلب الصورة من مزود الصور...');const msg=await image(c,prompt);status(msg);return}
   status('جارٍ الاتصال بالمزود وإنشاء المحتوى...');const result=await chat(c,prompt);
   const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=result;box.append(pre);
