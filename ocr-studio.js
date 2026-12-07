@@ -18,7 +18,7 @@ function mount(){
  lang.addEventListener('change',()=>{window.bookOCRLanguage=lang.value});
  batch.onclick=async()=>{
   if(typeof db==='undefined'||typeof all!=='function'){status.textContent='تعذر الوصول إلى مكتبة الملفات.';return}
-  window.bookOCRLanguage=lang.value;batch.disabled=true;let done=0,combined=[];
+  window.bookOCRLanguage=lang.value;window.bookOCRForce=mode.value==='scan';batch.disabled=true;let done=0,combined=[];
   try{const refs=await all('refs');const pending=refs.filter(r=>!r.text);
    if(!pending.length){status.textContent='كل المراجع لديها نص مستخرج بالفعل.';return}
    for(const ref of pending){try{status.textContent='جارٍ تفريغ '+ref.name+' ('+(done+1)+'/'+pending.length+')';let text='';
@@ -30,7 +30,7 @@ function mount(){
    }catch(err){combined.push('===== '+ref.name+' =====\n[تعذر الاستخراج: '+(err.message||'خطأ')+']')}}
    output.value=combined.join('\n\n');status.textContent='انتهى التفريغ: '+done+' ملف من '+pending.length+'. راجع النص قبل استخدامه في المذكرة.';
    if(typeof renderRefs==='function')await renderRefs();
-  }finally{batch.disabled=false}
+  }finally{window.bookOCRForce=false;batch.disabled=false}
  };
  copy.onclick=async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);status.textContent='تم نسخ النص.'}catch(e){output.focus();output.select();status.textContent='حدد النص وانسخه يدوياً.'}};
  download.onclick=()=>{if(!output.value)return;const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='BOOK-extracted-text.txt';a.click();URL.revokeObjectURL(url)};
