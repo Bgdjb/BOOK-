@@ -31,7 +31,7 @@ async function extractPDF(ref){
   status('استخراج نص صفحة '+n+' من '+pdf.numPages+'...');
   const page=await pdf.getPage(n),tc=await page.getTextContent();
   let pageText=tc.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();
-  if(pageText.length<35){
+  if(pageText.length<35||window.bookOCRForce){
    try{
     if(!ocr){const T=await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');ocr=T;}
     const viewport=page.getViewport({scale:1.45}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
