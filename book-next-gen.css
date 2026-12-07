@@ -1,0 +1,25 @@
+/* BOOK STUDIO Next Gen */
+.bk-device-switch{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;font-weight:700}
+.bk-device-select{min-width:95px!important;padding:7px 9px!important;font-size:11px!important}
+.bk-next-panel{margin:16px 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,var(--panel),var(--panel2));color:var(--text);min-width:0}
+.bk-next-head h3{margin:4px 0;font-size:19px}.bk-next-head p{margin:5px 0 14px;line-height:1.8}
+.bk-kicker{font-size:10px;font-weight:900;letter-spacing:1.4px;color:var(--accent)}
+.bk-muted{color:var(--muted);font-size:12px;line-height:1.8}
+.bk-deep-row{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px}
+.bk-deep-query,.bk-deep-mode{min-width:0;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0e1928;color:var(--text);font:inherit}
+.bk-deep-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.bk-deep-result{min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#101b2a}
+.bk-deep-result b{overflow-wrap:anywhere}.bk-deep-result p{font-size:12px;line-height:1.8}
+.bk-deep-snippet{color:var(--muted)}
+.bk-learn-actions,.bk-rating{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bk-learn-cardhost{min-width:0}
+.bk-study-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:#101b2a}
+.bk-study-card h4{font-size:17px;line-height:1.9}.bk-study-answer{padding:13px;border-radius:10px;background:#203449;line-height:2;white-space:normal}
+.bk-study-done{padding:15px;color:var(--accent);font-weight:800}
+html[data-book-device="phone"] .shell{width:96%}
+html[data-book-device="phone"] .bk-deep-row{grid-template-columns:1fr}
+html[data-book-device="phone"] .bk-deep-results{grid-template-columns:1fr}
+html[data-book-device="phone"] .bk-next-panel{padding:13px}
+html[data-book-device="desktop"] .shell{width:min(1500px,96%)}
+html[data-book-device="desktop"] .bk-deep-results{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:650px){.bk-device-switch>span{display:none}.bk-device-switch{gap:3px}.bk-device-select{min-width:82px!important}.bk-deep-row{grid-template-columns:1fr}.bk-deep-results{grid-template-columns:1fr}.bk-next-panel{padding:14px}}
