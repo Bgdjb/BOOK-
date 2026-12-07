@@ -24,7 +24,7 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v14"), 'Service worker cache version was not bumped');
+check(sw.includes("book-studio-v15"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
 check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
@@ -38,3 +38,8 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('BOOK STUDIO smoke checks passed: ' + localAssets.length + ' local assets, ' + scripts.length + ' JavaScript files, multi-source AI, page manager, health panel, and PWA cache.');
+
+check(html.includes('book-100-studio.js') && html.includes('book-100-studio.css'), 'BOOK tool library is not linked');
+check(sw.includes('book-100-studio.js') && sw.includes('book-100-studio.css'), 'BOOK tool library is not cached');
+check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'BOOK tool catalog must validate exactly 110 actions');
+check(read('ai-studio.js').includes('aiSourcePickerPanel') && read('ai-studio.js').includes('selected.has(Number(r.id))'), 'Per-reference AI source selection is missing');
