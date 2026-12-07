@@ -34,6 +34,7 @@ const groups=[
 ['الحفظ والمراجعة',[
 ['حفظ الكتاب','click','saveBookBtn'],['تصدير PDF','click','exportBtn'],['عدّ الكلمات','stat','words'],['عدّ العناوين','stat','headings'],['البحث في الصفحة','stat','find'],['إخفاء أو إظهار قائمة الصفحات','page','togglePages'],['ملء الشاشة','page','fullscreen'],['تكبير الصفحة','page','zoomIn'],['تصغير الصفحة','page','zoomOut'],['تذكير بمراجعة المذكرة','stat','review']]]
 ];
+const registeredToolCount=groups.reduce((n,g)=>n+g[1].length,0);if(registeredToolCount!==100)throw new Error('BOOK tool catalog must contain exactly 100 actions; found '+registeredToolCount);
 function act(kind,arg){
  if(kind==='cmd')return cmd(arg);
  if(kind==='html')return insert(arg);
