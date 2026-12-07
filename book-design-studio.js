@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 let coverImageData='',styleImageData='';
-let palette=[],visualFeatures={};
+let palette=[],visualFeatures={},aiAnalysis=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mount(){
  const editor=$('#view-editor');if(!editor||$('#bookDesignStudio'))return;
@@ -27,8 +27,8 @@ function mount(){
   <label class="file-label btn btn-secondary">اختيار صورة مرجعية<input id="styleReferenceImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <label>ملاحظاتك عن التصميم<textarea id="styleReferenceNotes" class="notes" placeholder="مثلاً: عنوان كبير، مساحة بيضاء، لونان أساسيان، رسومات بسيطة..."></textarea></label>
   <div id="stylePalette" class="style-palette"><span class="muted">ارفع صورة لتحليل ألوانها.</span></div>
-  <div class="design-mode-row"><button id="analyzeStyle" class="btn btn-primary" type="button">تحليل الصورة</button><button id="applyPalette" class="btn btn-secondary" type="button" disabled>تطبيق الألوان على الصفحة</button><button id="saveLearnedStyle" class="btn btn-secondary" type="button" disabled>حفظ في ذاكرة التصميم</button></div>
-  <div id="styleMemoryList" class="style-memory-list"></div><small class="muted">اضغط على أي نمط محفوظ لتطبيق لوحة ألوانه على الصفحة الحالية.</small>
+  <div class="design-mode-row"><button id="analyzeStyle" class="btn btn-primary" type="button">تحليل الألوان</button><button id="analyzeStyleAI" class="btn btn-primary" type="button">تحليل ذكي بالذكاء الاصطناعي</button><button id="applyPalette" class="btn btn-secondary" type="button" disabled>تطبيق الألوان على الصفحة</button><button id="saveLearnedStyle" class="btn btn-secondary" type="button" disabled>حفظ في ذاكرة التصميم</button></div>
+  <div id="styleAIResult" class="style-ai-result muted">التحليل الذكي يقرأ التكوين والهرمية والخطوط والمساحات، ويحتاج مفتاح Gemini المحفوظ في الاستوديو.</div><div id="styleMemoryList" class="style-memory-list"></div><small class="muted">اضغط على أي نمط محفوظ لتطبيق لوحة ألوانه على الصفحة الحالية.</small>
   <p id="designStudioStatus" class="muted" role="status"></p>
  </div>`;
  const heading=editor.querySelector('.section-heading');heading.insertAdjacentElement('afterend',panel);
@@ -36,7 +36,7 @@ function mount(){
  $('#coverImage').addEventListener('change',e=>readImage(e.target.files[0],v=>{coverImageData=v;$('#designStudioStatus').textContent='صورة الغلاف جاهزة.'}));
  $('#styleReferenceImage').addEventListener('change',e=>{readImage(e.target.files[0],v=>{styleImageData=v;$('#designStudioStatus').textContent='الصورة المرجعية جاهزة للتحليل.'})});
  $('#createCover').addEventListener('click',makeCover);
- $('#analyzeStyle').addEventListener('click',analyzeReference);
+ $('#analyzeStyle').addEventListener('click',analyzeReference);\n $('#analyzeStyleAI').addEventListener('click',analyzeWithAI);
  $('#applyPalette').addEventListener('click',applyColors);
  $('#saveLearnedStyle').addEventListener('click',saveStyle);
  renderMemory();document.querySelector('[data-view="editor"]')?.addEventListener('click',()=>setTimeout(renderMemory,180));
@@ -85,9 +85,24 @@ function analyzeReference(){
   $('#applyPalette').disabled=false;$('#saveLearnedStyle').disabled=false;$('#designStudioStatus').textContent='تم تحليل لوحة الألوان والسطوع والتشبع والمساحات الفاتحة والتباين. هذا تحليل بصري مساعد وليس تدريباً لنموذج جديد.';
  };img.onerror=()=>$('#designStudioStatus').textContent='تعذر تحليل الصورة.';img.src=styleImageData;
 }
+async function analyzeWithAI(){
+ if(!styleImageData||!styleImageData.startsWith('data:image/')){$('#designStudioStatus').textContent='ارفع صورة مرجعية أولاً.';return}
+ const key=sessionStorage.getItem('book_gemini_key');
+ if(!key){$('#designStudioStatus').textContent='افتح صانع المذكرات في محرر الكتب واحفظ مفتاح Gemini في الجلسة أولاً.';return}
+ const btn=$('#analyzeStyleAI');btn.disabled=true;$('#designStudioStatus').textContent='جارٍ إرسال الصورة إلى Gemini لتحليل التكوين والتصميم...';
+ try{
+  const match=styleImageData.match(/^data:(image\\/[a-zA-Z0-9.+-]+);base64,(.+)$/);if(!match)throw new Error('صيغة الصورة غير مدعومة.');
+  const prompt='حلل هذه الصورة المرجعية بصرياً من أجل إنشاء تصميم تعليمي أصلي، ولا تنسخها. أعد JSON صالحاً فقط بهذه الحقول: visualStyle (وصف عام)، layout (توزيع العناصر)، hierarchy (ترتيب العناوين والمعلومات)، typography (خصائص الخطوط دون تخمين اسم خط غير واضح)، palette (3 إلى 6 ألوان hex)، whitespace (المساحات الفارغة)، imageTreatment (طريقة استخدام الصور والرسوم)، reusableRules (مصفوفة قواعد عامة قابلة لإعادة الاستخدام)، coverIdea (اقتراح غلاف أصلي)، interiorIdea (اقتراح صفحة داخلية أصلية). لا تستنتج هوية المصمم أو صاحب الصورة. لا تكرر نصوصاً أو شعارات محمية. اكتب بالعربية.';
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:match[1],data:match[2]}}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'تعذر الاتصال بـ Gemini');
+  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';aiAnalysis=JSON.parse(raw.replace(/^\\s*\`\`\`(?:json)?/i,'').replace(/\`\`\`\\s*$/,'').trim());
+  $('#styleAIResult').textContent=JSON.stringify(aiAnalysis,null,2);$('#saveLearnedStyle').disabled=false;$('#designStudioStatus').textContent='اكتمل التحليل الذكي. احفظ النمط في ذاكرة التصميم لاستخدامه في إنشاء المذكرات.';
+ }catch(e){$('#designStudioStatus').textContent='تعذر التحليل الذكي: '+(e.message||'خطأ غير معروف')}
+ finally{btn.disabled=false}
+}
 function applyColors(){if(!palette.length)return;const chosen=palette[0];if($('#frameColor'))$('#frameColor').value=chosen;if($('#frameStyle'))$('#frameStyle').value='simple';const p=pages[activePage];if(p){p.design={...(p.design||{}),frame:'simple',frameColor:chosen};renderPages()}$('#designStudioStatus').textContent='تم تطبيق اللون الأساسي على إطار الصفحة الحالية.'}
 async function saveStyle(){
- try{const settings=await all('settings'),old=settings.find(x=>x.id===21)||{id:21,styles:[]};old.styles=old.styles||[];old.styles.push({id:Date.now(),name:'مرجع تصميم '+(old.styles.length+1),palette:[...palette],features:{...visualFeatures},source:$('#styleSourcePlatform')?.value||'other',sourceUrl:$('#styleSourceUrl')?.value.trim()||'',notes:$('#styleReferenceNotes').value.trim(),createdAt:new Date().toISOString()});await put('settings',old);$('#designStudioStatus').textContent='تم حفظ خصائص المرجع في ذاكرة التصميم المحلية.';renderMemory()}catch(e){$('#designStudioStatus').textContent='تعذر حفظ ذاكرة التصميم: '+e.message}
+ try{const settings=await all('settings'),old=settings.find(x=>x.id===21)||{id:21,styles:[]};old.styles=old.styles||[];old.styles.push({id:Date.now(),name:'مرجع تصميم '+(old.styles.length+1),palette:[...palette],features:{...visualFeatures},aiAnalysis,source:$('#styleSourcePlatform')?.value||'other',sourceUrl:$('#styleSourceUrl')?.value.trim()||'',notes:$('#styleReferenceNotes').value.trim(),createdAt:new Date().toISOString()});await put('settings',old);$('#designStudioStatus').textContent='تم حفظ خصائص المرجع في ذاكرة التصميم المحلية.';renderMemory()}catch(e){$('#designStudioStatus').textContent='تعذر حفظ ذاكرة التصميم: '+e.message}
 }
 async function renderMemory(){try{const settings=await all('settings'),data=settings.find(x=>x.id===21),host=$('#styleMemoryList');if(!host)return;host.replaceChildren();(data?.styles||[]).slice(-8).reverse().forEach(item=>{const row=document.createElement('div');row.className='style-memory-row';row.addEventListener('click',()=>{palette=item.palette||[];if(palette.length){if($('#frameColor'))$('#frameColor').value=palette[0];if($('#frameStyle'))$('#frameStyle').value='simple';if(pages[activePage]){pages[activePage].design={...(pages[activePage].design||{}),frame:'simple',frameColor:palette[0]};renderPages()}$('#designStudioStatus').textContent='تم تطبيق لوحة الألوان المحفوظة.'}});const title=document.createElement('b');title.textContent=item.name;const notes=document.createElement('small');notes.textContent=item.notes||'لوحة ألوان محفوظة';const sw=document.createElement('div');sw.className='style-memory-swatches';(item.palette||[]).forEach(c=>{const s=document.createElement('i');s.style.background=c;sw.append(s)});row.append(title,notes,sw);host.append(row)})}catch(e){}}
 function init(){mount()}
