@@ -1,1 +1,20 @@
-{"name":"BOOK GENIUS","short_name":"BOOK","description":"استوديو عربي لتصميم الكتب والمذكرات","start_url":"./","scope":"./","display":"standalone","background_color":"#0c1320","theme_color":"#101827","lang":"ar","dir":"rtl","icons":[]}
+{
+  "name": "BOOK GENIUS",
+  "short_name": "BOOK",
+  "description": "استوديو عربي لتصميم الكتب والمذكرات",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1320",
+  "theme_color": "#101827",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
