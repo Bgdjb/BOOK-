@@ -29,3 +29,4 @@
 .pro-hint{font-size:11px;color:var(--muted);margin:5px 0 12px}
 @media print{.paper[data-frame]::after{position:absolute!important}.paper[data-watermark]::before{position:absolute!important}.paper.page-a5{max-width:148mm;min-height:210mm}.paper.page-a4{max-width:210mm;min-height:297mm}.paper.page-letter{max-width:8.5in;min-height:11in}.paper.page-square{max-width:190mm;min-height:190mm}}
 @media(max-width:720px){.pro-tools{gap:6px;padding:8px}.pro-tools .tool-group{border:0;padding:0}.pro-tools label{font-size:10px}.pro-tools select{min-width:82px}}
+\n.paper .selected-object{outline:2px dashed #3b82f6!important;outline-offset:3px;cursor:move}\n
