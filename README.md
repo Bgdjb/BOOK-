@@ -2,12 +2,20 @@
 
 Arabic-first PWA for creating and editing study books and keeping source references locally.
 
+## Version 0.4 — Pro Editor
+- Independent page frames: none, simple, double, classic, modern, and ornate; blank frame-only pages.
+- Per-page watermark text with opacity, angle, size, color, and an apply-to-all-pages option.
+- A4, A5, Letter, and square page presets.
+- Extended formatting: font family, text highlight, alignment, line spacing, and rich-text commands.
+- Insert text boxes, shapes, tables, and images; select objects to resize, rotate, round corners, reorder, or delete.
+- Print/PDF export carries each page's frame, watermark, and page size.
+
 ## Version 0.2
 - Arabic RTL responsive workspace for Android and desktop.
 - Installable PWA shell with offline app caching.
 - IndexedDB local storage for projects, notes, and original reference files.
 - Multi-page rich-text editor with three page themes and print-to-PDF export.
-- Reference library stores original PDF, image, and text files (35 MB per-file guard).
+- Reference library stores original PDF, image, and text files. The file picker accepts files up to 3 GB, but actual IndexedDB capacity depends on browser quota and available device storage.
 - PDF text extraction using PDF.js (loaded on demand).
 - Arabic/English image OCR using Tesseract.js (loaded on demand; requires internet for first library download).
 - Extracted text can be previewed and inserted into the book editor.
@@ -15,7 +23,7 @@ Arabic-first PWA for creating and editing study books and keeping source referen
 ## Current limitations
 - OCR quality depends on image clarity and language data; scanned PDFs that contain only images may need OCR per page in a later iteration.
 - There is not yet an AI model learning design rules or generating layouts. The library currently stores source files and extracted text for later retrieval.
-- Cloud sync, automatic design-pattern learning, advanced page layout (columns, images, shapes), robust backup/restore, and AI provider integrations remain on the roadmap.
+- Full Photoshop-level pixel editing, advanced crop tools, arbitrary layer panels, cloud sync, robust backup/restore, and AI provider integrations remain on the roadmap.
 - PDF/image extraction downloads open-source processing libraries from public CDNs; the user's documents remain in browser storage and are not uploaded by this app.
 
 ## Deploy
