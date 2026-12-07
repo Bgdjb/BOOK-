@@ -42,7 +42,7 @@ async function extractPDF(ref){
     pageText=(result.data.text||'').trim();canvas.width=0;canvas.height=0;
    }catch(e){pageText=pageText||'[تعذر قراءة الصفحة المصورة آلياً]';}
   }
-  text+='\\n\\n--- الصفحة '+n+' ---\\n'+pageText;
+  text+='\n\n--- الصفحة '+n+' ---\n'+pageText;
  }
  return text.trim();
 }
