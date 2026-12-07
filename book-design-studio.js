@@ -34,7 +34,7 @@ function mount(){
  const heading=editor.querySelector('.section-heading');heading.insertAdjacentElement('afterend',panel);
  panel.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>createMode(b.dataset.mode)));
  $('#coverImage').addEventListener('change',e=>readImage(e.target.files[0],v=>{coverImageData=v;$('#designStudioStatus').textContent='صورة الغلاف جاهزة.'}));
- $('#styleReferenceImage').addEventListener('change',e=>{referenceImage='';readImage(e.target.files[0],v=>{styleImageData=v;$('#designStudioStatus').textContent='الصورة المرجعية جاهزة للتحليل.'})});
+ $('#styleReferenceImage').addEventListener('change',e=>{readImage(e.target.files[0],v=>{styleImageData=v;$('#designStudioStatus').textContent='الصورة المرجعية جاهزة للتحليل.'})});
  $('#createCover').addEventListener('click',makeCover);
  $('#analyzeStyle').addEventListener('click',analyzeReference);
  $('#applyPalette').addEventListener('click',applyColors);
@@ -66,10 +66,16 @@ function analyzeReference(){
  const img=new Image();img.onload=()=>{
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=48;canvas.height=48;ctx.drawImage(img,0,0,48,48);
   const data=ctx.getImageData(0,0,48,48).data,buckets=new Map();let totalLuma=0,totalSat=0,white=0,minLuma=255,maxLuma=0,edges=0,prev=0,count=0;
-  for(let i=0;i<data.length;i+=16){const r=Math.round(data[i]/32)*32,g=Math.round(data[i+1]/32)*32,b=Math.round(data[i+2]/32)*32,k=[Math.min(255,r),Math.min(255,g),Math.min(255,b)].map(x=>x.toString(16).padStart(2,'0')).join('');buckets.set('#'+k,(buckets.get('#'+k)||0)+1)}
+  for(let i=0;i<data.length;i+=4){
+   const rr=data[i],gg=data[i+1],bb=data[i+2],r=Math.round(rr/32)*32,g=Math.round(gg/32)*32,b=Math.round(bb/32)*32,k=[Math.min(255,r),Math.min(255,g),Math.min(255,b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+   const l=.2126*rr+.7152*gg+.0722*bb,mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb);
+   buckets.set('#'+k,(buckets.get('#'+k)||0)+1);totalLuma+=l;totalSat+=mx?((mx-mn)/mx):0;if(l>235)white++;minLuma=Math.min(minLuma,l);maxLuma=Math.max(maxLuma,l);if(count%48!==0&&Math.abs(l-prev)>35)edges++;prev=l;count++;
+  }
+  visualFeatures={aspectRatio:(img.naturalWidth/img.naturalHeight).toFixed(2),brightness:Math.round(totalLuma/count),saturation:Math.round(totalSat/count*100),whiteSpace:Math.round(white/count*100),contrast:Math.round(maxLuma-minLuma),edgeDensity:Math.round(edges/count*100)};
   palette=[...buckets.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);canvas.width=0;canvas.height=0;
-  const metrics=document.createElement('small');metrics.className='style-metrics';metrics.textContent='نسبة الأبعاد '+visualFeatures.aspectRatio+' • السطوع '+visualFeatures.brightness+'/255 • التشبع '+visualFeatures.saturation+'% • المساحات الفاتحة '+visualFeatures.whiteSpace+'% • التباين '+visualFeatures.contrast;$('#stylePalette').replaceChildren(metrics);palette.forEach(c=>{const sw=document.createElement('button');sw.type='button';sw.className='palette-swatch';sw.style.background=c;sw.title=c;sw.addEventListener('click',()=>{if($('#frameColor'))$('#frameColor').value=c});$('#stylePalette').append(sw)});
-  $('#applyPalette').disabled=false;$('#saveLearnedStyle').disabled=false;$('#designStudioStatus').textContent='تم تحليل الصورة واستخراج '+palette.length+' ألوان أساسية. التحليل لوني/بصري وليس نسخاً للتصميم.';
+  const metrics=document.createElement('small');metrics.className='style-metrics';metrics.textContent='الأبعاد '+visualFeatures.aspectRatio+' • السطوع '+visualFeatures.brightness+'/255 • التشبع '+visualFeatures.saturation+'% • المساحات الفاتحة '+visualFeatures.whiteSpace+'% • التباين '+visualFeatures.contrast;
+  $('#stylePalette').replaceChildren(metrics);palette.forEach(c=>{const sw=document.createElement('button');sw.type='button';sw.className='palette-swatch';sw.style.background=c;sw.title=c;sw.addEventListener('click',()=>{if($('#frameColor'))$('#frameColor').value=c});$('#stylePalette').append(sw)});
+  $('#applyPalette').disabled=false;$('#saveLearnedStyle').disabled=false;$('#designStudioStatus').textContent='تم تحليل لوحة الألوان والسطوع والتشبع والمساحات الفاتحة والتباين. هذا تحليل بصري مساعد وليس تدريباً لنموذج جديد.';
  };img.onerror=()=>$('#designStudioStatus').textContent='تعذر تحليل الصورة.';img.src=styleImageData;
 }
 function applyColors(){if(!palette.length)return;const chosen=palette[0];if($('#frameColor'))$('#frameColor').value=chosen;if($('#frameStyle'))$('#frameStyle').value='simple';const p=pages[activePage];if(p){p.design={...(p.design||{}),frame:'simple',frameColor:chosen};renderPages()}$('#designStudioStatus').textContent='تم تطبيق اللون الأساسي على إطار الصفحة الحالية.'}
