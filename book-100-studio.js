@@ -18,7 +18,7 @@ const groups=[
 ['الرسوم التوضيحية',[
 ['مخطط ثلاث خطوات','html','<section class="bk100-graphic"><h2>خطوات العمل</h2><div class="bk100-flow"><span>١ · ابدأ</span><span>٢ · نفّذ</span><span>٣ · راجع</span></div></section>'],['دورة من أربع مراحل','html','<section class="bk100-graphic"><h2>دورة التعلّم</h2><div class="bk100-cycle"><b>افهم</b><b>اربط</b><b>طبّق</b><b>راجع</b></div></section>'],['خط زمني','html','<section class="bk100-graphic"><h2>الخط الزمني</h2><ol><li>البداية</li><li>التطور</li><li>النتيجة</li></ol></section>'],['هرم المعرفة','html','<section class="bk100-graphic"><h2>هرم المعرفة</h2><div class="bk100-pyramid"><b>الفكرة الرئيسية</b><b>الأفكار الداعمة</b><b>الأمثلة والتفاصيل</b></div></section>'],['مقارنة بين مفهومين','html','<table class="bk100-table"><tr><th>وجه المقارنة</th><th>المفهوم الأول</th><th>المفهوم الثاني</th></tr><tr><td>التعريف</td><td>...</td><td>...</td></tr><tr><td>الخصائص</td><td>...</td><td>...</td></tr></table>'],['تقسيم عمودين','html','<div class="bk100-columns"><section><h3>الجانب الأول</h3><p>...</p></section><section><h3>الجانب الثاني</h3><p>...</p></section></div>'],['تقسيم ثلاثة أعمدة','html','<div class="bk100-columns three"><section><h3>١</h3><p>...</p></section><section><h3>٢</h3><p>...</p></section><section><h3>٣</h3><p>...</p></section></div>'],['ثلاث بطاقات','html','<div class="bk100-cards"><section><b>الفكرة ١</b><p>شرح مختصر</p></section><section><b>الفكرة ٢</b><p>شرح مختصر</p></section><section><b>الفكرة ٣</b><p>شرح مختصر</p></section></div>'],['صندوق قانون','html','<div class="bk100-formula" dir="ltr">a² + b² = c²</div>'],['بطاقة مصطلح','html','<section class="bk100-term"><small>مصطلح مهم</small><h2>اكتب المصطلح</h2><p>التعريف المبسط والمثال.</p></section>']]],
 ['إدارة الصفحات',[
-['صفحة جديدة','page','new'],['نسخ الصفحة','page','duplicate'],['حذف الصفحة','page','delete'],['نقل الصفحة للأعلى','page','up'],['نقل الصفحة للأسفل','page','down'],['الانتقال لأول صفحة','page','first'],['الانتقال لآخر صفحة','page','last'],['صفحة فارغة','page','blank'],['إنشاء غلاف','click','createCover'],['إضافة فهرس','page','toc']]],
+['صفحة جديدة','page','new'],['نسخ الصفحة','page','duplicate'],['حذف الصفحة','page','delete'],['نقل الصفحة للأعلى','page','up'],['نقل الصفحة للأسفل','page','down'],['صفحة فارغة','page','blank'],['إنشاء غلاف','click','createCover'],['حفظ الكتاب','click','saveBookBtn'],['تصدير PDF','click','exportBtn']]],
 ['خلفيات الصفحات',[
 ['خلفية بيضاء','bg','#ffffff'],['خلفية كريمية','bg','#fff8e8'],['خلفية داكنة','bg','#172338'],['تدرج أزرق','bg','linear-gradient(135deg,#f5f9ff,#dbeafe)'],['تدرج أخضر','bg','linear-gradient(135deg,#f4fbf7,#d8eee3)'],['خلفية شبكة','pattern','grid'],['خلفية نقاط','pattern','dots'],['خلفية بنفسجية','bg','#f4efff'],['خلفية وردية','bg','#fff0f3'],['خلفية رمادية','bg','#f1f3f5']]],
 ['الإطارات والهوية',[
@@ -31,32 +31,7 @@ const groups=[
 ['إدراج صورة','click','addImageBtn'],['مربع نص','click','addTextBox'],['إضافة شكل','click','addShape'],['إدراج جدول','click','addTable'],['ملصق نجمة','html','<div class="bk100-sticker">✦</div>'],['شريط عنوان','html','<div class="bk100-banner">✦ عنوان القسم ✦</div>'],['مكان صورة توضيحية','html','<div class="bk100-image-slot">＋ ضع الصورة هنا</div>'],['تدوير العنصر المحدد','object','rotate'],['تدوير حواف العنصر','object','round'],['حذف العنصر المحدد','click','deleteObject']]],
 ['أدوات التعلّم',[
 ['أهداف الدرس','html','<h2>أهداف التعلّم</h2><ul><li>أن تفهم الفكرة الأساسية</li><li>أن تفسر المفاهيم</li><li>أن تطبق ما تعلمته</li></ul>'],['مصطلحات الدرس','html','<h2>مصطلحات مهمة</h2><dl><dt>المصطلح الأول</dt><dd>التعريف...</dd><dt>المصطلح الثاني</dt><dd>التعريف...</dd></dl>'],['اختبار قصير','html','<h2>اختبر نفسك</h2><ol><li>السؤال الأول: ...</li><li>السؤال الثاني: ...</li><li>السؤال الثالث: ...</li></ol>'],['نموذج إجابة','html','<h2>نموذج الإجابة</h2><ol><li>الإجابة الأولى مع التعليل.</li><li>الإجابة الثانية مع الخطوات.</li></ol>'],['قائمة مراجعة','html','<h2>قائمة المراجعة</h2><p>☐ فهمت التعريفات</p><p>☐ راجعت القوانين</p><p>☐ حللت الأمثلة</p>'],['ملخص الدرس','html','<h2>ملخص الدرس</h2><ul><li>الفكرة الأساسية...</li><li>أهم قاعدة...</li><li>ما يجب تذكره...</li></ul>'],['مثال محلول','html','<section class="bk100-example"><b>مثال محلول</b><p>السؤال: ...</p><p>المعطيات: ...</p><p>خطوات الحل: ...</p><p>الإجابة: ...</p></section>'],['أخطاء شائعة','html',callout('أخطاء شائعة','١. الخطأ الأول وسببه.<br>٢. الخطأ الثاني وطريقة تجنبه.','warning')],['بطاقة سؤال وإجابة','html','<div class="bk100-flash"><b>سؤال</b><p>اكتب السؤال هنا...</p><hr><b>الإجابة</b><p>اكتب الإجابة هنا...</p></div>'],['نشاط تطبيقي','html','<section class="bk100-example"><h2>نشاط تطبيقي</h2><p>طبّق ما تعلمته على المثال التالي...</p><p>المطلوب: ...</p></section>']]],
-['الحفظ والمراجعة',[
-['حفظ الكتاب','click','saveBookBtn'],['تصدير PDF','click','exportBtn'],['عدّ الكلمات','stat','words'],['عدّ العناوين','stat','headings'],['البحث في الصفحة','stat','find'],['إخفاء أو إظهار قائمة الصفحات','page','togglePages'],['ملء الشاشة','page','fullscreen'],['تكبير الصفحة','page','zoomIn'],['تصغير الصفحة','page','zoomOut'],['تذكير بمراجعة المذكرة','stat','review']]]
-];
-const registeredToolCount=groups.reduce((n,g)=>n+g[1].length,0);if(registeredToolCount!==100)throw new Error('BOOK tool catalog must contain exactly 100 actions; found '+registeredToolCount);
-function act(kind,arg){
- if(kind==='cmd')return cmd(arg);
- if(kind==='html')return insert(arg);
- if(kind==='bg')return setDesign({background:arg,backgroundImage:'none',color:arg==='#172338'?'#f3f6ff':'#172033'});
- if(kind==='pattern')return setDesign(arg==='grid'?{background:'#fff',backgroundImage:'linear-gradient(#dce5f0 1px,transparent 1px),linear-gradient(90deg,#dce5f0 1px,transparent 1px)',backgroundSize:'22px 22px',color:'#172033'}:{background:'#fff',backgroundImage:'radial-gradient(#c8d4e2 1px,transparent 1px)',backgroundSize:'16px 16px',color:'#172033'});
- if(kind==='frame')return setFrame(arg);
- if(kind==='color'){const x=$('#frameColor');if(x){x.value=arg;x.dispatchEvent(new Event('input',{bubbles:true}))}return}
- if(kind==='font')return setFont(arg);
- if(kind==='size'){if(page()){page().style.fontSize=arg;save()}return}
- if(kind==='line'){if(page()){page().style.lineHeight=arg;save()}return}
- if(kind==='direction'){if(page())page().dir=arg;save();return}
- if(kind==='click')return $('#'+arg)?.click();
- if(kind==='watermark'){const x=$('#watermarkText');if(!x)return;if(arg==='set'){const v=prompt('نص العلامة المائية','BOOK STUDIO');if(v===null)return;x.value=v}else x.value='';x.dispatchEvent(new Event('input',{bubbles:true}));return}
- if(kind==='object'){const x=$('.selected-object');if(!x){alert('حدد صورة أو عنصراً أولاً.');return}x.style.transform=arg==='rotate'?'rotate(5deg)':'';if(arg==='round')x.style.borderRadius='18px';save();return}
- if(kind==='stat'){const text=page()?.innerText||'';if(arg==='words')alert('عدد الكلمات التقريبي: '+(text.trim().match(/\S+/g)||[]).length);else if(arg==='headings')alert('عدد العناوين: '+(page()?.querySelectorAll('h1,h2,h3').length||0));else if(arg==='find'){const q=prompt('كلمة للبحث');if(q)alert('عدد مرات الظهور: '+(text.split(q).length-1))}else alert('احفظ الكتاب ثم راجع ترتيب الصفحات والمصادر قبل التصدير.');return}
- if(kind==='page'){
-  let i=typeof activePage==='number'?activePage:0;
-  if(arg==='new')return $('#addPageBtn')?.click();
-  if(arg==='blank')return $('#blankPageBtn')?.click();
-  if(arg==='duplicate'){save();pages.splice(i+1,0,JSON.parse(JSON.stringify(pages[i])));activePage=i+1;return renderPages()}
-  if(arg==='delete'){if(pages.length>1&&confirm('حذف الصفحة الحالية؟')){pages.splice(i,1);activePage=Math.max(0,i-1);renderPages()}return}
-  if(arg==='up'&&i>0){save();[pages[i-1],pages[i]]=[pages[i],pages[i-1]];activePage=i-1;return renderPages()}
+activePage=i-1;return renderPages()}
   if(arg==='down'&&i<pages.length-1){save();[pages[i+1],pages[i]]=[pages[i],pages[i+1]];activePage=i+1;return renderPages()}
   if(arg==='first'||arg==='last'){save();activePage=arg==='first'?0:pages.length-1;return renderPages()}
   if(arg==='toc')return addPage('<h1>فهرس المذكرة</h1><ol><li>مقدمة</li><li>الدرس الأول</li><li>الدرس الثاني</li><li>التدريبات والمراجعة</li></ol>');
