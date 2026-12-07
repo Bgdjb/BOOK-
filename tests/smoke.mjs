@@ -24,7 +24,7 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v17"), 'Service worker cache version was not bumped');
+check(sw.includes("book-studio-v18"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
 check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
@@ -56,3 +56,7 @@ check(html.includes('book-publishing.js') && html.includes('book-publishing.css'
 check(sw.includes('book-publishing.js') && sw.includes('book-publishing.css'), 'Publishing tools are not cached');
 check(sw.includes('book-studio-v17'), 'Publishing release did not bump the service-worker cache');
 for (const feature of ['exportDocx','exportEpub','restoreRecovery','markdownToHtml','saveRecovery']) check(read('book-publishing.js').includes(feature), 'Publishing/recovery feature missing: ' + feature);
+
+check(html.includes('book-library-manager.js') && html.includes('book-library-manager.css'), 'Library manager assets are not linked');
+check(sw.includes('book-library-manager.js') && sw.includes('book-library-manager.css'), 'Library manager assets are not cached');
+for (const feature of ['batchExtract','async function backup','async function restore','bkRefSearch']) check(read('book-library-manager.js').includes(feature), 'Library manager feature missing: ' + feature);
