@@ -1,85 +1,25 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="BOOK GENIUS — مساحة عربية لتعلّم تصميم الكتب وإنشائها وتحريرها">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css">
-  <title>BOOK GENIUS</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="description" content="BOOK GENIUS — مساحة عربية لتعلّم تصميم الكتب وإنشائها">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>BOOK GENIUS</title>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="BOOK GENIUS">
-      <span class="brand-mark">B</span><span>BOOK <small>GENIUS</small></span>
-    </a>
-    <div class="top-actions">
-      <span id="connection" class="status">● جارٍ الفحص</span>
-      <button id="installBtn" class="btn btn-quiet hidden">تثبيت التطبيق</button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">استوديو الكتب الذكي</p>
-        <h1>من المذكرة إلى <span>كتابك الخاص.</span></h1>
-        <p class="hero-copy">اجمع مراجعك، تعلّم منها، صمّم صفحاتك، وعدّل كل تفصيلة بنفسك.</p>
-        <button class="btn btn-primary" id="newBookBtn">＋ ابدأ كتاباً جديداً</button>
-      </div>
-      <div class="hero-art" aria-hidden="true"><div class="book-shape"><b>BOOK</b><span>IDEAS INTO PAGES</span><i>✦</i></div></div>
-    </section>
-
-    <nav class="tabs" aria-label="أقسام التطبيق">
-      <button class="tab active" data-view="studio">الاستوديو</button>
-      <button class="tab" data-view="library">مكتبة التعلّم</button>
-      <button class="tab" data-view="editor">محرر الكتب</button>
-    </nav>
-
-    <section id="view-studio" class="view">
-      <div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>مساحة العمل</h2></div><span class="muted">نسختك الأولى — الإصدار 0.1</span></div>
-      <div class="feature-grid">
-        <article class="feature-card"><span class="feature-icon">📚</span><h3>مكتبة المراجع</h3><p>أضف ملفات PDF والصور والنصوص واجمعها في مكان واحد.</p><button class="text-btn" data-go="library">افتح المكتبة ←</button></article>
-        <article class="feature-card"><span class="feature-icon">🧠</span><h3>ذاكرة التصميم</h3><p>احتفظ بأفكار الألوان والعناوين والتقسيمات المستخرجة من مراجعك.</p><button class="text-btn" data-go="library">ابدأ التعلّم ←</button></article>
-        <article class="feature-card"><span class="feature-icon">✍️</span><h3>محرر الصفحات</h3><p>اكتب وعدّل النصوص والعناوين والجداول واختر شكل الصفحة.</p><button class="text-btn" data-go="editor">افتح المحرر ←</button></article>
-      </div>
-      <div class="panel recent-panel"><div class="panel-head"><h3>آخر مشاريعك</h3><span id="bookCount" class="counter">0 كتاب</span></div><div id="recentBooks" class="empty-state">لسه مفيش كتب. ابدأ أول مشروع ليك.</div></div>
-      <div class="notice"><b>معلومة مهمة:</b> هذه نسخة البداية العملية. حفظ المشاريع محلي على جهازك، وميزات التعرّف المتقدم على الصور والذكاء الاصطناعي المتصل ستُضاف على مراحل.</div>
-    </section>
-
-    <section id="view-library" class="view hidden">
-      <div class="section-heading"><div><p class="eyebrow">REFERENCE LIBRARY</p><h2>مكتبة التعلّم</h2><p class="muted">أضف مراجعك لتجميع المحتوى وأفكار التصميم.</p></div></div>
-      <div class="upload-zone" id="dropZone">
-        <div class="upload-icon">⇧</div><h3>أضف مرجعاً جديداً</h3>
-        <p>PDF أو صورة أو ملف نصي — ويمكنك اختيار أكثر من ملف.</p>
-        <label class="btn btn-primary file-label">اختيار الملفات<input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md" multiple></label>
-        <small>الملفات لا تُرفع إلى أي خادم في هذه النسخة.</small>
-      </div>
-      <div class="panel"><div class="panel-head"><h3>مراجعك المحفوظة</h3><span id="refCount" class="counter">0 مرجع</span></div><div id="referenceList" class="empty-state">مكتبتك فارغة حالياً.</div></div>
-      <div class="panel"><div class="panel-head"><h3>دفتر أفكار التصميم</h3><span class="muted">أفكارك المعتمدة</span></div><textarea id="designNotes" class="notes" placeholder="اكتب هنا ملاحظاتك عن الألوان، شكل العناوين، تقسيم الدروس، الجداول، وطريقة عرض الأسئلة..."></textarea><button id="saveNotesBtn" class="btn btn-secondary">حفظ الملاحظات</button></div>
-    </section>
-
-    <section id="view-editor" class="view hidden">
-      <div class="section-heading"><div><p class="eyebrow">BOOK EDITOR</p><h2>محرر الكتب</h2><p class="muted">اكتب المحتوى ونسّقه، ثم اطبع أو احفظ نسخة PDF.</p></div></div>
-      <div class="editor-toolbar">
-        <input id="bookTitle" class="title-input" placeholder="عنوان الكتاب" value="كتابي الجديد">
-        <select id="pageStyle" aria-label="قالب الصفحة"><option value="clean">بسيط وأنيق</option><option value="study">مذكرة دراسية</option><option value="modern">حديث وملوّن</option></select>
-        <button id="addPageBtn" class="btn btn-secondary">＋ صفحة</button>
-        <button id="saveBookBtn" class="btn btn-primary">حفظ</button>
-        <button id="exportBtn" class="btn btn-quiet">تصدير PDF</button>
-      </div>
-      <div class="format-toolbar">
-        <button data-command="bold"><b>B</b></button><button data-command="italic"><i>I</i></button><button data-command="underline"><u>U</u></button>
-        <button data-command="insertUnorderedList">• قائمة</button><button data-command="insertOrderedList">١. قائمة</button>
-        <select id="fontSize" aria-label="حجم الخط"><option value="3">عادي</option><option value="4">كبير</option><option value="5">عنوان</option><option value="6">عنوان كبير</option></select>
-        <input id="textColor" type="color" value="#172033" aria-label="لون النص">
-      </div>
-      <div class="editor-layout"><aside class="page-list"><b>الصفحات</b><div id="pageNav"></div></aside><div id="pageCanvas" class="page-canvas"><article id="editablePage" class="paper clean" contenteditable="true"><h1>عنوان الدرس</h1><p>ابدأ الكتابة هنا... يمكنك تعديل النصوص مباشرة.</p><h2>الفكرة الرئيسية</h2><p>اكتب شرحك وأمثلتك وأسئلتك في هذه المساحة.</p></article></div></div>
-      <p id="saveMessage" class="muted helper">احفظ مشروعك باستمرار؛ يتم تخزينه على جهازك.</p>
-    </section>
-  </main>
-  <footer>BOOK GENIUS <span>صُنع ليحوّل أفكارك إلى صفحات.</span></footer>
-  <script src="./app.js"></script>
-</body>
-</html>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">B</span><span>BOOK <small>GENIUS</small></span></a><div class="top-actions"><span id="connection" class="status">● جارٍ الفحص</span><button id="installBtn" class="btn btn-quiet hidden">تثبيت التطبيق</button></div></header>
+<main class="shell">
+<section class="hero"><div><p class="eyebrow">استوديو الكتب الذكي</p><h1>من المذكرة إلى <span>كتابك الخاص.</span></h1><p class="hero-copy">اجمع مراجعك، استخرج نصوصها، صمّم صفحاتك، وعدّل كل تفصيلة بنفسك.</p><button class="btn btn-primary" id="newBookBtn">＋ ابدأ كتاباً جديداً</button></div><div class="hero-art" aria-hidden="true"><div class="book-shape"><b>BOOK</b><span>IDEAS INTO PAGES</span><i>✦</i></div></div></section>
+<nav class="tabs" aria-label="أقسام التطبيق"><button class="tab active" data-view="studio">الاستوديو</button><button class="tab" data-view="library">مكتبة التعلّم</button><button class="tab" data-view="editor">محرر الكتب</button></nav>
+<section id="view-studio" class="view">
+<div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>مساحة العمل</h2></div><span class="muted">الإصدار 0.2 — تطوير نشط</span></div>
+<div class="feature-grid"><article class="feature-card"><span class="feature-icon">📚</span><h3>مكتبة المراجع</h3><p>احتفظ بملفات PDF والصور والنصوص على جهازك واستخرج النصوص منها.</p><button class="text-btn" data-go="library">افتح المكتبة ←</button></article><article class="feature-card"><span class="feature-icon">🧠</span><h3>ذاكرة المراجع</h3><p>احفظ النصوص المستخرجة وملاحظاتك لتعود إليها أثناء التأليف.</p><button class="text-btn" data-go="library">ابدأ التعلّم ←</button></article><article class="feature-card"><span class="feature-icon">✍️</span><h3>محرر الصفحات</h3><p>اكتب وعدّل الصفحات ونسّق النصوص واختر قالباً ثم اطبع PDF.</p><button class="text-btn" data-go="editor">افتح المحرر ←</button></article></div>
+<div class="panel recent-panel"><div class="panel-head"><h3>آخر مشاريعك</h3><span id="bookCount" class="counter">0 كتاب</span></div><div id="recentBooks" class="empty-state">لسه مفيش كتب. ابدأ أول مشروع ليك.</div></div>
+<div class="notice"><b>الخصوصية:</b> ملفاتك ومشاريعك محفوظة محلياً في المتصفح. استخراج PDF والصور يحتاج اتصال إنترنت لتحميل أدوات القراءة أول مرة. لا يوجد حالياً اتصال بخدمة ذكاء اصطناعي.</div></section>
+<section id="view-library" class="view hidden"><div class="section-heading"><div><p class="eyebrow">REFERENCE LIBRARY</p><h2>مكتبة التعلّم</h2><p class="muted">الملف الأصلي والنص المستخرج محفوظان محلياً.</p></div></div>
+<div class="upload-zone" id="dropZone"><div class="upload-icon">⇧</div><h3>أضف مرجعاً جديداً</h3><p>PDF أو صورة أو ملف نصي — حتى 35 ميجابايت للملف.</p><label class="btn btn-primary file-label">اختيار الملفات<input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md" multiple></label><small>لن تُرفع ملفاتك إلى خادم خارجي.</small></div>
+<div class="panel"><div class="panel-head"><h3>مراجعك المحفوظة</h3><span id="refCount" class="counter">0 مرجع</span></div><div id="referenceList" class="empty-state">مكتبتك فارغة حالياً.</div></div>
+<div class="panel"><div class="panel-head"><h3>دفتر أفكار التصميم</h3><span class="muted">ملاحظاتك المعتمدة</span></div><textarea id="designNotes" class="notes" placeholder="اكتب ملاحظاتك عن الألوان، شكل العناوين، تقسيم الدروس، الجداول وطريقة عرض الأسئلة..."></textarea><button id="saveNotesBtn" class="btn btn-secondary">حفظ الملاحظات</button></div></section>
+<section id="view-editor" class="view hidden"><div class="section-heading"><div><p class="eyebrow">BOOK EDITOR</p><h2>محرر الكتب</h2><p class="muted">اكتب المحتوى ونسّقه، ثم اطبع أو احفظ نسخة PDF.</p></div></div>
+<div class="editor-toolbar"><input id="bookTitle" class="title-input" placeholder="عنوان الكتاب" value="كتابي الجديد"><select id="pageStyle" aria-label="قالب الصفحة"><option value="clean">بسيط وأنيق</option><option value="study">مذكرة دراسية</option><option value="modern">حديث وملوّن</option></select><button id="addPageBtn" class="btn btn-secondary">＋ صفحة</button><button id="saveBookBtn" class="btn btn-primary">حفظ</button><button id="exportBtn" class="btn btn-quiet">تصدير PDF</button></div>
+<div class="format-toolbar"><button data-command="bold"><b>B</b></button><button data-command="italic"><i>I</i></button><button data-command="underline"><u>U</u></button><button data-command="insertUnorderedList">• قائمة</button><button data-command="insertOrderedList">١. قائمة</button><select id="fontSize" aria-label="حجم الخط"><option value="3">عادي</option><option value="4">كبير</option><option value="5">عنوان</option><option value="6">عنوان كبير</option></select><input id="textColor" type="color" value="#172033" aria-label="لون النص"></div>
+<div class="editor-layout"><aside class="page-list"><b>الصفحات</b><div id="pageNav"></div></aside><div id="pageCanvas" class="page-canvas"><article id="editablePage" class="paper clean" contenteditable="true"><h1>عنوان الدرس</h1><p>ابدأ الكتابة هنا...</p></article></div></div><p id="saveMessage" class="muted helper">احفظ مشروعك باستمرار؛ يتم تخزينه على جهازك.</p></section>
+</main><footer>BOOK GENIUS <span>صُنع ليحوّل أفكارك إلى صفحات.</span></footer><script src="./app.js"></script></body></html>
