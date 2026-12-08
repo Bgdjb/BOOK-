@@ -108,8 +108,8 @@ check(sw.includes('draft-recovery.js') && sw.includes('draft-recovery.css'), 'Au
 check(sw.includes('memo-v37'), 'Service worker cache version was not bumped for MEMO branding');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 check(manifest.name.startsWith('MEMO') && manifest.short_name === 'MEMO', 'PWA install name is not MEMO');
-check(html.includes('<title>MEMO — أنشئ كتبك بطريقتك</title>'), 'Browser title is not MEMO');
-check(html.includes('<span class="brand-mark">B</span>'), 'Visible app mark is not MEMO');
+check(html.includes('<title>MEMO — استوديو الكتب والمذكرات</title>'), 'Browser title is not MEMO');
+check(html.includes('<span class="brand-mark">M</span>'), 'Visible app mark is not MEMO');
 check(read('icon.svg').includes('MEMO'), 'App icon artwork is not branded MEMO');
 check(read('app.js').includes("new Event('book-studio-ready')"), 'App-ready event for draft recovery is missing');
 check(html.includes('experience.js') && html.includes('experience.css') && sw.includes('experience.js') && sw.includes('experience.css'), 'MEMO startup and settings assets are not linked and cached');
