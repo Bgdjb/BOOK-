@@ -1,5 +1,13 @@
 # BOOK GENIUS 📚
 
+## Version 0.9 — Academy, Workspace & Device Storage
+- Added a searchable in-app academy with categorized lessons and practical exercises for editor, design, references, AI-assisted books, export, and backup.
+- Added a responsive desktop/mobile workspace refresh, searchable editor tools, and clearer navigation.
+- Added storage quota estimates, optional persistent-storage request, full JSON backup/restore for books, references, and settings, plus native save-picker support where available.
+- Added a Google Drive handoff guide using user-managed backup upload/download. Direct OAuth sync is not enabled and no credentials are collected.
+- Academy pages and core UI are precached for offline use; online-only PDF/OCR/AI providers remain subject to their own connectivity needs.
+
+
 ## Version 0.8 — BOOK Design Library
 - Added a searchable 110-action toolbox across typography, page design, diagrams, page management, learning blocks, and export helpers.
 - Added responsive ribbon and mobile editor sizing refinements.
