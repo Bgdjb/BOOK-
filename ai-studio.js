@@ -22,7 +22,7 @@ const ui=`
    <div id="aiSourceList" class="ai-source-list" aria-live="polite"></div>
    <small class="ai-note">اختر مرجعاً أو عدة مراجع لدمجها في مذكرة واحدة. ملفات PDF والصور يجب تفريغها أولاً. الروابط المكتوبة لا تُقرأ تلقائياً؛ فعّل بحث Google لمحاولة الوصول إلى معلومات الويب.</small>
   </section>
-  <div class="wide ai-key-row"><label>مفتاح Gemini API الخاص بك<input id="aiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Google AI Studio هنا"></label><button class="btn btn-secondary" id="aiKeyToggle" type="button">إظهار</button></div>
+  <div class="wide ai-key-row"><label>مفتاح Gemini API الخاص بك<input id="aiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Google AI Studio هنا"></label><button class="btn btn-secondary" id="aiKeyToggle" type="button">إظهار</button><small class="ai-note">مفتاح Gemini هو رمز سري يسمح للتطبيق بطلب خدمات الذكاء الاصطناعي من Google. أنشئ مفتاحك من <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>، ولا تشاركه مع أحد أو تضعه في GitHub. سيُحفظ في جلسة المتصفح فقط.</small></div>
  </div>
  <section class="ai-multi-source">
   <h4>🔎 مصادر متعددة للمذكرة</h4>
@@ -72,6 +72,14 @@ function setupDictation(){
   try{rec.start();}catch(e){progress('تعذر بدء الميكروفون. تحقق من إذن المتصفح.');}
  };
 }
+async function loadVisualStyleProfile(){
+ try{
+  const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('book-visual-memory',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+  if(!db.objectStoreNames.contains('profiles')){db.close();return null;}
+  const value=await new Promise((resolve,reject)=>{const req=db.transaction('profiles').objectStore('profiles').get('latest');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
+  db.close();return value;
+ }catch{return null}
+}
 function progress(s){const p=$('#aiProgress');if(p)p.textContent=s;if(typeof status==='function')status(s)}
 function makePrompt(refText,styleText){
  const title=$('#aiTitle').value.trim(),subject=$('#aiSubject').value.trim(),grade=$('#aiGrade').value.trim(),goal=$('#aiPrompt').value.trim(),n=$('#aiPages').value,style=$('#aiStyle').value,lang=$('#aiLanguage').value;
@@ -113,6 +121,8 @@ async function generate(){
   const savedSettings=await all('settings');
   const styleMemory=savedSettings.find(x=>x.id===21);
   styleText=(styleMemory?.styles||[]).slice(-6).map((x,i)=>'نمط '+(i+1)+': '+JSON.stringify({source:x.source,palette:x.palette,features:x.features,analysis:x.aiAnalysis,notes:x.notes})).join('\\n');
+  const visualProfile=await loadVisualStyleProfile();
+  if(visualProfile)styleText+='\\n\\n[دليل التصميم المستخلص من مختبر الصور — استخدمه كإرشادات اختيارية أصلية، ولا تنسخ أي مرجع]\\n'+JSON.stringify({summary:visualProfile.summary,palette:visualProfile.palette,layout:visualProfile.layout,rules:visualProfile.rules,coverIdeas:visualProfile.coverIdeas,frameIdeas:visualProfile.frameIdeas}).slice(0,9000);
   if($('#aiUseRefs').checked&&typeof all==='function'){
    const refs=await all('refs');const selected=new Set([...($('#aiSourceList')?.querySelectorAll('input:checked')||[])].map(x=>Number(x.dataset.sourceId)));refText=refs.filter(r=>r.text&&selected.has(Number(r.id))).map(r=>'[مرجع محلي: '+r.name+']\n'+r.text.slice(0,14000)).join('\n\n').slice(0,65000);
   }
