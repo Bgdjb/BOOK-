@@ -1,17 +1,18 @@
 {
-  "name": "MEMO — Learn. Understand. Create. Remember.",
-  "short_name": "MEMO",
-  "description": "مساحة عربية للتعلّم وإنشاء الكتب والمذكرات والتصميم وحفظ المعرفة",
+  "name": "BOOK STUDIO — Create • Design • Publish",
+  "short_name": "BOOK STUDIO",
+  "description": "استوديو عربي لإنشاء الكتب والمذكرات وتصميمها وتحريرها",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f0e8",
-  "theme_color": "#f3f0e8",
+  "orientation": "any",
+  "background_color": "#101820",
+  "theme_color": "#101820",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "./icon.svg?v=34",
+      "src": "./icon.svg?v=1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
