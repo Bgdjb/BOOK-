@@ -42,7 +42,7 @@ function calculateExpression(source){
 }
 $('toolCalcRun').addEventListener('click',()=>{try{$('toolCalcResult').textContent='النتيجة: '+calculateExpression($('toolCalcInput').value)}catch(e){$('toolCalcResult').textContent='خطأ: '+e.message}});
 $('toolTextRun').addEventListener('click',()=>{const t=$('toolTextInput').value,words=t.match(/[\p{L}\p{N}]+/gu)||[],lines=t? t.split(/\r?\n/).length:0,paragraphs=t.trim()?t.trim().split(/\n\s*\n/).length:0,minutes=Math.max(1,Math.ceil(words.length/200));$('toolTextResult').textContent='الكلمات: '+words.length+' · الحروف: '+t.length+' · بدون مسافات: '+t.replace(/\s/g,'').length+' · الأسطر: '+lines+' · الفقرات: '+paragraphs+' · قراءة تقريبية: '+minutes+' دقيقة'});
-function handleJSON(minify){try{const value=JSON.parse($('toolJsonInput').value);$('toolJsonInput').value=JSON.stringify(value,nullify?null:2);$('toolJsonResult').textContent='JSON صحيح ✓';}catch(e){$('toolJsonResult').textContent='JSON غير صحيح: '+e.message}}
+function handleJSON(minify){try{const value=JSON.parse($('toolJsonInput').value);$('toolJsonInput').value=JSON.stringify(value,minify?null:2);$('toolJsonResult').textContent='JSON صحيح ✓';}catch(e){$('toolJsonResult').textContent='JSON غير صحيح: '+e.message}}
 $('toolJsonFormat').addEventListener('click',()=>handleJSON(false));
 $('toolJsonMinify').addEventListener('click',()=>handleJSON(true));
 \nif('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
