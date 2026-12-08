@@ -24,7 +24,7 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v25"), 'Service worker cache version was not bumped');
+check(sw.includes("book-studio-v26"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio.js').includes('visualProfile.coverIdeas'), 'Visual learning profile is not connected to automatic book generation');
 check(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');
@@ -38,17 +38,23 @@ check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'
 check(sw.includes('ai-provider-hub.js') && sw.includes('ai-provider-hub.css'), 'AI provider hub is not cached');
 for (const id of ['gemini','openrouter','pollinations','chat/completions','generativelanguage.googleapis.com','aihRun']) check(read('ai-provider-hub.js').includes(id), 'AI provider hub missing feature: ' + id);
 check(read('ai-provider-hub.js').includes("$('#exportBtn').click()"), 'AI hub PDF flow does not use the existing export pipeline');
+check(html.includes('platform-suite.js') && html.includes('platform-suite.css'), 'Platform onboarding/personalization assets are not linked');
+check(sw.includes('platform-suite.js') && sw.includes('platform-suite.css') && sw.includes('AI-TOOLS-BRIEF.md'), 'Platform suite assets and AI brief are not cached');
+for (const feature of ['bkWelcome','aistudio.google.com/app/apikey','bkShareApp','navigator.share','bkStage','bkSubjects','navigator.storage?.estimate','bkExportBrief']) {
+  check(read('platform-suite.js').includes(feature), 'Platform suite missing feature: ' + feature);
+}
+check(read('AI-TOOLS-BRIEF.md').includes('IMPLEMENTATION PRIORITIES') && read('AI-TOOLS-BRIEF.md').includes('IMPORTANT LIMITS'), 'Portable AI development brief is incomplete');
 
 
 check(html.includes('project-version-vault.js') && html.includes('project-version-vault.css'), 'Project version vault assets are not linked');
 check(sw.includes('project-version-vault.js') && sw.includes('project-version-vault.css'), 'Project version vault assets are not cached');
-check(sw.includes('book-studio-v25'), 'Service worker cache was not bumped for project version vault');
+check(sw.includes('book-studio-v26'), 'Service worker cache was not bumped for project version vault');
 for (const feature of ['saveVersion','restore','compare','MAX_VERSIONS','cleanHtml']) check(read('project-version-vault.js').includes(feature), 'Project version vault missing feature: ' + feature);
 
 
 check(html.includes('academy-workspace.js') && html.includes('academy-workspace.css'), 'Academy/workspace assets are not linked');
 check(sw.includes('academy-workspace.js') && sw.includes('academy-workspace.css'), 'Academy/workspace assets are not cached');
-check(sw.includes('book-studio-v25'), 'Service worker cache version was not bumped for academy/workspace');
+check(sw.includes('book-studio-v26'), 'Service worker cache version was not bumped for academy/workspace');
 for (const feature of ['BOOK ACADEMY','backupObject','exportBackup','importBackup','refreshStorage','requestPersistence','showSaveFilePicker','Google Drive']) check(read('academy-workspace.js').includes(feature), 'Academy/storage feature missing: ' + feature);
 check(read('academy-workspace.css').includes('.academy-grid') && read('academy-workspace.css').includes('@media(min-width:1100px)'), 'Responsive academy and desktop layout missing');
 
@@ -68,7 +74,7 @@ check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'Tool co
 
 check(html.includes('book-publishing.js') && html.includes('book-publishing.css'), 'Publishing tools are not linked');
 check(sw.includes('book-publishing.js') && sw.includes('book-publishing.css'), 'Publishing tools are not cached');
-check(sw.includes('book-studio-v25'), 'Publishing release did not bump the service-worker cache');
+check(sw.includes('book-studio-v26'), 'Publishing release did not bump the service-worker cache');
 for (const feature of ['exportDocx','exportEpub','restoreRecovery','markdownToHtml','saveRecovery']) check(read('book-publishing.js').includes(feature), 'Publishing/recovery feature missing: ' + feature);
 
 check(html.includes('book-library-manager.js') && html.includes('book-library-manager.css'), 'Library manager assets are not linked');
@@ -83,7 +89,7 @@ for (const feature of ['بحث عميق في المراجع','ابدأ كتاب�
 check(read('command-center.css').includes('.bk-command-dialog') && read('command-center.css').includes('@media(max-width:620px)'), 'Command center responsive styling missing');
 check(html.includes('draft-recovery.js') && html.includes('draft-recovery.css'), 'Automatic draft recovery assets are not linked');
 check(sw.includes('draft-recovery.js') && sw.includes('draft-recovery.css'), 'Automatic draft recovery assets are not cached');
-check(sw.includes('book-studio-v25'), 'Service worker cache version was not bumped for draft recovery');
+check(sw.includes('book-studio-v26'), 'Service worker cache version was not bumped for draft recovery');
 check(read('app.js').includes("new Event('book-studio-ready')"), 'App-ready event for draft recovery is missing');
 for (const feature of ['saveDraft','restoreDraft','DRAFT_KEY','visibilitychange']) check(read('draft-recovery.js').includes(feature), 'Automatic draft recovery missing feature: ' + feature);
 
