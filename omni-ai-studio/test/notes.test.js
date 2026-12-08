@@ -5,8 +5,8 @@ const {createNoteRecord,searchNotes}=require('../notes');
 test('note creation validates title and content and returns timestamps',()=>{
  const note=createNoteRecord({title:' Algebra ',content:'Lesson 1'},123,'n1');
  assert.deepEqual(note,{id:'n1',title:'Algebra',content:'Lesson 1',createdAt:123,updatedAt:123});
- assert.throws(()=>createNoteRecord({title:'',content:'text'}),/العنوان/);
- assert.throws(()=>createNoteRecord({title:'Title',content:'  '}),/المحتوى/);
+ assert.throws(()=>createNoteRecord({title:'',content:'text'}),/عنوان/);
+ assert.throws(()=>createNoteRecord({title:'Title',content:'  '}),/محتوى/);
 });
 test('note search matches title and body and sorts by latest update',()=>{
  const items=[{id:'a',title:'Physics',content:'motion',updatedAt:1},{id:'b',title:'Math',content:'physics formulas',updatedAt:2}];
