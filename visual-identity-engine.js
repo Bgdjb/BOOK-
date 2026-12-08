@@ -20,8 +20,8 @@
   function apply(){
     const p=active(), root=document.documentElement, c=p.colors||{};
     Object.entries({bg:'--bg',panel:'--panel',panel2:'--panel2',text:'--text',muted:'--muted',accent:'--accent',accent2:'--accent2',line:'--line'}).forEach(([k,v])=>{if(c[k])root.style.setProperty(v,c[k])});
-    root.style.setProperty('--radius',(Number(p.radius)||18)+'px');
-    root.style.setProperty('--ui-scale',String((Number(p.scale)||100)/100));
+    root.style.setProperty('--radius',(Number.isFinite(Number(p.radius))?Number(p.radius):18)+'px');
+    root.style.setProperty('--ui-font-size',String(16*(Number(p.scale)||100)/100)+'px');
     root.style.setProperty('--ui-font',p.font||'Cairo');
     root.dataset.density=p.density||'comfortable';
     root.dataset.identity=p.id;
