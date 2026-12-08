@@ -34,7 +34,7 @@ check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio
 check(read('index.html').includes('free-tools.js') && read('index.html').includes('free-tools.css'), 'Free toolbox assets are not linked');
 check(read('sw.js').includes('free-tools.js') && read('sw.js').includes('free-tools.css'), 'Free toolbox assets are not cached');
 for (const feature of ['mtText','mtCleanRun','mtJsonRun','mtBase64','mtDecode','mtUrl','mtCsvRun','mtUnique','mtSort','mtCompare','mtContrastOut','csvParse','TextDecoder']) check(read('free-tools.js').includes(feature), 'Free toolbox missing feature: ' + feature);
-check(read('index.html').includes('<span class="brand-mark">M</span>') && read('manifest.webmanifest').includes('"short_name": "MEMO"'), 'MEMO identity branding is incomplete');
+check(read('index.html').includes('<span class="brand-mark">B</span>') && read('manifest.webmanifest').includes('"short_name": "BOOK STUDIO"'), 'BOOK STUDIO identity branding is incomplete');
 check(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');
 check(read('device-companion.js').includes('getUserMedia') && read('device-companion.js').includes('book:restore-task'), 'Camera permission and task recovery are missing');
 check(read('ai-studio.js').includes('saveMakerDraft') && read('ai-studio.js').includes('BookTasks?.complete'), 'AI maker draft and task persistence are missing');
