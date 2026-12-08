@@ -1,7 +1,7 @@
 {
-  "name": "BOOK STUDIO — Create • Design • Publish",
-  "short_name": "BOOK STUDIO",
-  "description": "استوديو عربي لإنشاء الكتب والمذكرات وتصميمها وتحريرها",
+  "name": "BOOK GENIUS — Create • Design • Learn",
+  "short_name": "BOOK GENIUS",
+  "description": "استوديو عربي ذكي لإنشاء الكتب والمذكرات والتصميم والتعلّم",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -12,7 +12,7 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "./icon.svg?v=1",
+      "src": "./icon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
