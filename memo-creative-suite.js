@@ -112,6 +112,7 @@ function applyObjectValue(id,v){if(!selected||!page()?.contains(selected))return
 function run(id,control){
  const p=page();if(!p)return;
  if(id==='select'){updateSelected();return}
+ if(id==='rtl'||id==='ltr'){exec('formatBlock','<div>');page().style.direction=id==='rtl'?'rtl':'ltr';preserve();return}
  if(id==='bold'||id==='italic'||id==='underline'||id==='strike'||id==='sup'||id==='sub'||id==='bullet'||id==='number'||id==='indent'||id==='outdent'||id==='undo'||id==='redo'||id==='quote'){const map={strike:'strikeThrough',sup:'superscript',sub:'subscript',bullet:'insertUnorderedList',number:'insertOrderedList',quote:'formatBlock'};exec(map[id]||id,id==='quote'?'blockquote':null);return}
  if(id==='font'||id==='size'||id==='color'||id==='highlight'||id==='heading'||id==='align')return;
  if(id==='rule'){exec('insertHorizontalRule');return}
