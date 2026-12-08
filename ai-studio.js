@@ -44,6 +44,8 @@ function mountQuickMemo(){
   const studio=$('#view-studio'),anchor=studio?.querySelector('.section-heading');
   if(!studio||!anchor||$('#bkQuickMemo'))return;
   anchor.insertAdjacentHTML('afterend',`<section class="panel bk-quick-memo" id="bkQuickMemo"><div class="panel-head"><h3>✍️ أنشئ مذكرة بالكتابة فقط</h3><span class="counter">وصف واحد يكفي</span></div><p class="ai-note">اكتب ما تريد أن تحتويه المذكرة، وسيحوّله BOOK إلى صفحات منظمة قابلة للتعديل والحفظ والتصدير.</p><textarea id="bkQuickMemoPrompt" class="notes" rows="5" placeholder="مثال: اعمل مذكرة كيمياء للصف الثالث الثانوي عن الاتزان الكيميائي، اشرح من الصفر بالعامية المصرية، مع أمثلة محلولة ورسومات وصفحات مراجعة وأسئلة بإجاباتها..."></textarea><div class="bk-quick-memo-actions"><button id="bkQuickMemoGenerate" class="btn btn-primary" type="button">أنشئ المذكرة من الوصف ✦</button><small>يتطلب مفتاح Gemini API شخصياً واتصال إنترنت. لا تضع المفتاح في GitHub.</small></div></section>`);
+  $('#bkQuickMemoPrompt').value=localStorage.getItem('book_quick_memo_prompt_v1')||'';
+  $('#bkQuickMemoPrompt').addEventListener('input',()=>{try{localStorage.setItem('book_quick_memo_prompt_v1',$('#bkQuickMemoPrompt').value)}catch{}});
   $('#bkQuickMemoGenerate').onclick=()=>{
     const prompt=$('#bkQuickMemoPrompt').value.trim();
     if(!prompt){progress('اكتب وصف المذكرة أولاً.');$('#bkQuickMemoPrompt').focus();return}
@@ -159,7 +161,7 @@ async function generate(){
   const candidate=data.candidates?.[0]||{};
   const raw=candidate.content?.parts?.map(p=>p.text||'').join('')||'';
   const clean=raw.replace(/^\s*\x60\x60\x60(?:json)?/i,'').replace(/\x60\x60\x60\s*$/,'').trim();
-  const result=JSON.parse(clean);
+  let result;try{result=JSON.parse(clean)}catch(parseError){const first=clean.indexOf('{'),last=clean.lastIndexOf('}');if(first<0||last<=first)throw new Error('ردّ الذكاء الاصطناعي لم يكن بصيغة مذكرة صالحة. جرّب وصفاً أقصر.');result=JSON.parse(clean.slice(first,last+1))}
   const grounding=candidate.groundingMetadata||candidate.grounding_metadata||{};
   const groundedSources=(grounding.groundingChunks||grounding.grounding_chunks||[]).map(item=>item.web||item.retrievedContext||item.retrieved_context||null).filter(Boolean).map(item=>({title:item.title||item.uri||'مصدر على الإنترنت',url:item.uri||item.sourceUri||item.source_uri||''})).filter(item=>{try{return new URL(item.url).protocol==='https:'}catch{return false}});
   const uniqueSources=[...new Map(groundedSources.map(s=>[s.url,s])).values()];
