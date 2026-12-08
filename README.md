@@ -76,3 +76,12 @@ Serve this folder over HTTPS or localhost. PWA installation and service workers 
 
 ## Privacy and storage
 Files and projects are stored in the browser's IndexedDB on the current device. Clearing browser site data can delete them. Export/backup is not yet implemented; do not use this early version as the only copy of important documents.
+
+
+## Version 1.0 — Onboarding & Personal Workspace
+- Added first-run API key guidance for Google AI Studio, with a reusable in-app guide and explicit security/quota warnings.
+- Added workspace identity controls for app colors, width, density, and interface scale.
+- Added learning profile settings for education stages, age bands, subjects, and custom domains.
+- Added native app sharing with clipboard fallback and browser storage quota reporting/persistent-storage request.
+- Added `AI-TOOLS-BRIEF.md`, a portable project brief for external AI coding tools.
+- These settings configure the workspace; they do not magically add verified curricula, increase device storage, or make a static PWA a secure API-key backend.
