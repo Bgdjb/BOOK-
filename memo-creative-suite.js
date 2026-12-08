@@ -40,7 +40,7 @@ radius:'ينعّم زوايا العنصر المحدد.',
 stroke:'يحدد سماكة إطار العنصر المحدد.',
 filter:'يعدّل السطوع والتشبع والتباين والتمويه للعنصر المحدد.',
 rotate:'يدير العنصر المحدد بالدرجات.',
-flip:'يعكس العنصر المحدد أفقياً.',
+flip:'يعكس العنصر المحدد أفقياً.',bg:'يغيّر خلفية الصفحة الحالية ويحفظ اللون ضمن إعدادات الصفحة.',border:'يغيّر نمط إطار الصفحة الحالية ويحفظ الاختيار ضمن إعداداتها.',saturation:'يزيد أو يقلل تشبع ألوان العنصر المحدد.',contrast:'يزيد أو يقلل التباين بين المناطق الفاتحة والداكنة.',blur:'يضيف تمويهاً تدريجياً للعنصر المحدد.',
 front:'ينقل العنصر المحدد أمام العناصر الأخرى.',
 back:'ينقل العنصر المحدد خلف العناصر الأخرى.',
 width:'يغيّر عرض العنصر المحدد كنسبة من الصفحة.',
@@ -60,7 +60,7 @@ tool('bullet','قائمة نقطية','cmd',{cmd:'insertUnorderedList'}),tool('n
 tool('undo','تراجع','cmd',{cmd:'undo'}),tool('redo','إعادة','cmd',{cmd:'redo'}),tool('rule','خط فاصل'),tool('pagebreak','فاصل صفحة'),tool('table','إدراج جدول'),tool('link','إدراج رابط'),tool('image','إدراج صورة'),tool('callout','مربع معلومة'),tool('columns','عمودان')
 ];
 const photoshop=[
-tool('select','العنصر المحدد','info'),tool('opacity','الشفافية','range',{min:10,max:100,value:100}),tool('width','العرض %','range',{min:10,max:100,value:90}),tool('rotate','الدوران','range',{min:-180,max:180,value:0}),tool('radius','استدارة الحواف','range',{min:0,max:80,value:0}),tool('stroke','سُمك الحد','range',{min:0,max:16,value:0}),tool('shadow','ظل','toggle'),tool('filter','السطوع','range',{min:50,max:160,value:100}),tool('saturation','التشبع','range',{min:0,max:200,value:100}),tool('contrast','التباين','range',{min:50,max:180,value:100}),tool('blur','تمويه','range',{min:0,max:12,value:0}),tool('flip','عكس أفقي'),tool('fit','ملاءمة الصورة'),tool('front','للأمام'),tool('back','للخلف'),tool('duplicate','تكرار'),tool('delete','حذف'),tool('reset','إزالة التأثيرات'),tool('shape','إضافة شكل'),tool('text','إضافة نص'),tool('cover','تصميم الغلاف'),tool('template','قوالب المضمون')
+tool('select','العنصر المحدد','info'),tool('opacity','الشفافية','range',{min:10,max:100,value:100}),tool('width','العرض %','range',{min:10,max:100,value:90}),tool('rotate','الدوران','range',{min:-180,max:180,value:0}),tool('radius','استدارة الحواف','range',{min:0,max:80,value:0}),tool('stroke','سُمك الحد','range',{min:0,max:16,value:0}),tool('shadow','ظل','toggle'),tool('filter','السطوع','range',{min:50,max:160,value:100}),tool('saturation','التشبع','range',{min:0,max:200,value:100}),tool('contrast','التباين','range',{min:50,max:180,value:100}),tool('blur','تمويه','range',{min:0,max:12,value:0}),tool('flip','عكس أفقي'),tool('fit','ملاءمة الصورة'),tool('bg','خلفية الصفحة'),tool('border','إطار الصفحة'),tool('front','للأمام'),tool('back','للخلف'),tool('duplicate','تكرار'),tool('delete','حذف'),tool('reset','إزالة التأثيرات'),tool('shape','إضافة شكل'),tool('text','إضافة نص'),tool('cover','تصميم الغلاف'),tool('template','قوالب المضمون')
 ];
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function preserve(){try{if(typeof capturePage==='function')capturePage()}catch{}}
@@ -135,7 +135,7 @@ function run(id,control){
  if(id==='cover'){const b=$('#createCover');if(b)b.click();else alert('افتح استوديو تصميم الغلاف من قسم التصميم.');return}
  if(id==='template'){const b=$('#createContentPage');if(b)b.click();return}
 }
-function applyPageDesign(){const p=page(),d=window.pages?.[window.activePage]?.design||{};if(!p)return;p.style.background=d.canvasBg||'';p.style.borderStyle=d.customBorder||''}
+function applyPageDesign(){const p=page(),d=(typeof pages!=='undefined'&&typeof activePage!=='undefined'?(pages[activePage]?.design||{}):{});if(!p)return;p.style.background=d.canvasBg||'';p.style.borderStyle=d.customBorder||''}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,350));else setTimeout(mount,350);
 document.addEventListener('click',e=>{if(e.target.closest('[data-view="editor"]'))setTimeout(mount,350)});
 window.addEventListener('book-studio-ready',()=>setTimeout(mount,350));
