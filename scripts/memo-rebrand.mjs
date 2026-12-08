@@ -35,8 +35,10 @@ export function buildPlan(root) {
     ],
     'README.md': [
       ['# OMNI AI', '# MEMO'],
-      ['OMNI AI', 'MEMO'],
-      ['OMNI', 'MEMO']
+      ['OMNI PWA', 'MEMO PWA'],
+      ['OMNI does not', 'MEMO does not'],
+      ["OMNI's release metadata", "MEMO's release metadata"],
+      ['the OMNI access token', 'the gateway access token']
     ],
     'CHANGELOG.md': [
       ['# OMNI AI changelog', '# MEMO changelog'],
