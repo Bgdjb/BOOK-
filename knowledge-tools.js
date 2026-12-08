@@ -1,4 +1,4 @@
-/* BOOK GENIUS — free local knowledge search and book quality audit */
+/* MEMO — free local knowledge search and book quality audit */
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s);
@@ -11,7 +11,7 @@ function mount(){
  search.innerHTML='<div class="knowledge-head"><div><span class="knowledge-kicker">LOCAL KNOWLEDGE ENGINE</span><h3>🔎 ابحث داخل مراجعك</h3><p>بحث مجاني يعمل على النصوص التي استخرجتها وحفظتها في مكتبتك، دون إرسالها إلى أي خادم.</p></div></div><div class="knowledge-search-row"><input id="knowledgeQuery" type="search" placeholder="اكتب كلمة أو قاعدة أو مصطلحاً..."><button id="knowledgeSearchBtn" type="button">ابحث في مكتبتي</button></div><p id="knowledgeStatus" class="knowledge-status" role="status" aria-live="polite"></p><div id="knowledgeResults" class="knowledge-results"><p class="knowledge-empty">اكتب كلمة للبحث داخل المراجع المستخرجة.</p></div>';
  const refPanel=library.querySelector('.panel');library.insertBefore(search,refPanel);
  const audit=document.createElement('section');audit.className='knowledge-panel audit-panel';audit.id='bookAudit';
- audit.innerHTML='<div class="knowledge-head"><div><span class="knowledge-kicker">BOOK QUALITY CHECK</span><h3>🧪 فحص جودة الكتاب</h3><p>فحص محلي مجاني للصفحات قبل التصدير: المحتوى الناقص، العناوين، التكرار، وطول الصفحات.</p></div></div><button id="runBookAudit" type="button">افحص الكتاب الحالي</button><div id="bookAuditResults" class="knowledge-results"><p class="knowledge-empty">افتح المحرر واضغط الفحص لمراجعة كتابك.</p></div>';
+ audit.innerHTML='<div class="knowledge-head"><div><span class="knowledge-kicker">MEMO QUALITY CHECK</span><h3>🧪 فحص جودة الكتاب</h3><p>فحص محلي مجاني للصفحات قبل التصدير: المحتوى الناقص، العناوين، التكرار، وطول الصفحات.</p></div></div><button id="runBookAudit" type="button">افحص الكتاب الحالي</button><div id="bookAuditResults" class="knowledge-results"><p class="knowledge-empty">افتح المحرر واضغط الفحص لمراجعة كتابك.</p></div>';
  const toolbar=editor.querySelector('.editor-toolbar');toolbar?.insertAdjacentElement('afterend',audit);
  $('#knowledgeSearchBtn').addEventListener('click',searchRefs);
  $('#knowledgeQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchRefs()});
