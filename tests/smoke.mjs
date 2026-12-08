@@ -98,15 +98,16 @@ check(sw.includes('book-studio-v28'), 'Service worker cache version was not bump
 check(read('app.js').includes("new Event('book-studio-ready')"), 'App-ready event for draft recovery is missing');
 for (const feature of ['saveDraft','restoreDraft','DRAFT_KEY','visibilitychange']) check(read('draft-recovery.js').includes(feature), 'Automatic draft recovery missing feature: ' + feature);
 
+
+check(read('visual-identity-engine.js').includes('data-close') && read('visual-identity-engine.js').includes('const groups=$(\'.pro-tools .tool-group\')'), 'Visual identity modal close or group selection is broken');
+check(read('draft-recovery.js').includes('await del(\'settings\',DRAFT_KEY)') && !read('draft-recovery.js').includes('window.confirm'), 'Draft recovery must be quiet and clear restored drafts');
+check(read('app.js').includes('Number.isNaN(Number(id))?id:Number(id)'), 'IndexedDB delete must support string draft keys');
+check(read('ai-studio.js').includes('bkQuickMemoPrompt') && read('ai-studio.js').includes('bkQuickMemoGenerate'), 'One-prompt memo generation panel is missing');
+check(read('ai-studio.js').includes('await saveBook()') && read('ai-studio.js').includes('حُفظت تلقائياً'), 'Generated memo must be saved automatically');
+
 if (failures.length) {
   console.error('BOOK STUDIO smoke checks failed:');
   for (const failure of failures) console.error(' - ' + failure);
   process.exit(1);
 }
 console.log('BOOK STUDIO smoke checks passed: ' + localAssets.length + ' local assets, ' + scripts.length + ' JavaScript files, feature wiring, and PWA cache.');
-
-check(read('visual-identity-engine.js').includes('data-close') && read('visual-identity-engine.js').includes('const groups=$$(\'.pro-tools .tool-group\')'), 'Visual identity modal close or group selection is broken');
-check(read('draft-recovery.js').includes('await del(\'settings\',DRAFT_KEY)') && !read('draft-recovery.js').includes('window.confirm'), 'Draft recovery must be quiet and clear restored drafts');
-check(read('app.js').includes('Number.isNaN(Number(id))?id:Number(id)'), 'IndexedDB delete must support string draft keys');
-check(read('ai-studio.js').includes('bkQuickMemoPrompt') && read('ai-studio.js').includes('bkQuickMemoGenerate'), 'One-prompt memo generation panel is missing');
-check(read('ai-studio.js').includes('await saveBook()') && read('ai-studio.js').includes('حُفظت تلقائياً'), 'Generated memo must be saved automatically');
