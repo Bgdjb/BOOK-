@@ -120,7 +120,9 @@ async function generate(){
   const useWebSearch=!!$('#aiUseWeb')?.checked;
   const savedSettings=await all('settings');
   const styleMemory=savedSettings.find(x=>x.id===21);
-  styleText=(styleMemory?.styles||[]).slice(-6).map((x,i)=>'نمط '+(i+1)+': '+JSON.stringify({source:x.source,palette:x.palette,features:x.features,analysis:x.aiAnalysis,notes:x.notes})).join('\\n');\n  const visualProfile=await loadVisualStyleProfile();\n  if(visualProfile)styleText+='\\n\\n[دليل التصميم المستخلص من مختبر الصور — استخدمه كإرشادات اختيارية أصلية، ولا تنسخ أي مرجع]\\n'+JSON.stringify({summary:visualProfile.summary,palette:visualProfile.palette,layout:visualProfile.layout,rules:visualProfile.rules,coverIdeas:visualProfile.coverIdeas,frameIdeas:visualProfile.frameIdeas}).slice(0,9000);
+  styleText=(styleMemory?.styles||[]).slice(-6).map((x,i)=>'نمط '+(i+1)+': '+JSON.stringify({source:x.source,palette:x.palette,features:x.features,analysis:x.aiAnalysis,notes:x.notes})).join('\\n');
+  const visualProfile=await loadVisualStyleProfile();
+  if(visualProfile)styleText+='\\n\\n[دليل التصميم المستخلص من مختبر الصور — استخدمه كإرشادات اختيارية أصلية، ولا تنسخ أي مرجع]\\n'+JSON.stringify({summary:visualProfile.summary,palette:visualProfile.palette,layout:visualProfile.layout,rules:visualProfile.rules,coverIdeas:visualProfile.coverIdeas,frameIdeas:visualProfile.frameIdeas}).slice(0,9000);
   if($('#aiUseRefs').checked&&typeof all==='function'){
    const refs=await all('refs');const selected=new Set([...($('#aiSourceList')?.querySelectorAll('input:checked')||[])].map(x=>Number(x.dataset.sourceId)));refText=refs.filter(r=>r.text&&selected.has(Number(r.id))).map(r=>'[مرجع محلي: '+r.name+']\n'+r.text.slice(0,14000)).join('\n\n').slice(0,65000);
   }
