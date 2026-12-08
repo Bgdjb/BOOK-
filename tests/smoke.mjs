@@ -43,7 +43,7 @@ check(sw.includes('platform-suite.js') && sw.includes('platform-suite.css') && s
 for (const feature of ['bkWelcome','aistudio.google.com/app/apikey','bkShareApp','navigator.share','bkStage','bkSubjects','navigator.storage?.estimate','bkExportBrief']) {
   check(read('platform-suite.js').includes(feature), 'Platform suite missing feature: ' + feature);
 }
-check(read('AI-TOOLS-BRIEF.md').includes('IMPLEMENTATION PRIORITIES') && read('AI-TOOLS-BRIEF.md').includes('IMPORTANT LIMITS'), 'Portable AI development brief is incomplete');
+check(read('AI-TOOLS-BRIEF.md').includes('اتجاهات التوسع') && read('AI-TOOLS-BRIEF.md').includes('حدود تقنية'), 'Portable AI development brief is incomplete');
 
 
 check(html.includes('project-version-vault.js') && html.includes('project-version-vault.css'), 'Project version vault assets are not linked');
