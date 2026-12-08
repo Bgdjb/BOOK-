@@ -26,7 +26,10 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
 }
 check(sw.includes("book-studio-v25"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
-check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio.js').includes('visualProfile.coverIdeas'), 'Visual learning profile is not connected to automatic book generation');\ncheck(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');\ncheck(read('device-companion.js').includes('getUserMedia') && read('device-companion.js').includes('book:restore-task'), 'Camera permission and task recovery are missing');\ncheck(read('ai-studio.js').includes('saveMakerDraft') && read('ai-studio.js').includes('BookTasks?.complete'), 'AI maker draft and task persistence are missing');
+check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio.js').includes('visualProfile.coverIdeas'), 'Visual learning profile is not connected to automatic book generation');
+check(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');
+check(read('device-companion.js').includes('getUserMedia') && read('device-companion.js').includes('book:restore-task'), 'Camera permission and task recovery are missing');
+check(read('ai-studio.js').includes('saveMakerDraft') && read('ai-studio.js').includes('BookTasks?.complete'), 'AI maker draft and task persistence are missing');
 check(read('ai-studio.js').includes('aistudio.google.com/app/apikey'), 'Gemini API key help link is missing');
 check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
 check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
