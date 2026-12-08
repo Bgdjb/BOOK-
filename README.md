@@ -85,3 +85,12 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 - Added native app sharing with clipboard fallback and browser storage quota reporting/persistent-storage request.
 - Added `AI-TOOLS-BRIEF.md`, a portable project brief for external AI coding tools.
 - These settings configure the workspace; they do not magically add verified curricula, increase device storage, or make a static PWA a secure API-key backend.
+
+
+## Version 1.1 — Visual Identity Engine
+- Added multiple reusable visual identity profiles with create, duplicate, rename, delete, and reset actions.
+- Added live controls for the workspace palette, typography, UI scale, density, corner radius, and page-list position.
+- Added navigation reordering and visibility controls, plus reordering/hiding of editor work areas and advanced tool groups.
+- Saved each book's selected visual identity in its local project record and restore it when reopening that project.
+- Added responsive identity controls for mobile and desktop and registered assets in the offline PWA cache.
+- Identity profiles are stored in browser local storage on the current device; they are not automatically synced between devices.
