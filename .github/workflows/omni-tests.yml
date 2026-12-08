@@ -1,4 +1,4 @@
-name: OMNI AI STUDIO checks
+name: OMNI checks and upstream release monitor
 on:
   push:
     paths:
@@ -8,8 +8,14 @@ on:
     paths:
       - "omni-ai-studio/**"
       - ".github/workflows/omni-tests.yml"
+  schedule:
+    - cron: "17 */6 * * *"
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
-  test:
+  test-and-monitor:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -18,7 +24,43 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
       - run: node --check server.js
       - run: node --check app.js
       - run: npm test
+      - name: Track newest FreeLLMAPI release
+        if: github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = "tashfeenahmed";
+            const upstreamRepo = "freellmapi";
+            const { data: release } = await github.rest.repos.getLatestRelease({ owner, repo: upstreamRepo });
+            const path = "omni-ai-studio/upstream-version.json";
+            const { data: currentFile } = await github.rest.repos.getContent({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              path,
+              ref: context.ref.replace("refs/heads/", "")
+            });
+            const current = JSON.parse(Buffer.from(currentFile.content, "base64").toString("utf8"));
+            if (current.latestTag === release.tag_name) {
+              core.info("Already tracking " + release.tag_name);
+              return;
+            }
+            const next = {
+              repository: owner + "/" + upstreamRepo,
+              latestTag: release.tag_name,
+              releaseUrl: release.html_url,
+              checkedAt: new Date().toISOString()
+            };
+            await github.rest.repos.createOrUpdateFileContents({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              path,
+              message: "chore(omni): track FreeLLMAPI " + release.tag_name,
+              content: Buffer.from(JSON.stringify(next, null, 2) + "\n").toString("base64"),
+              sha: currentFile.sha,
+              branch: context.ref.replace("refs/heads/", "")
+            });
+            core.notice("Tracked new FreeLLMAPI release " + release.tag_name + ". Pages deployment will refresh OMNI's release metadata.");
