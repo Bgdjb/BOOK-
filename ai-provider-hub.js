@@ -83,7 +83,7 @@ async function run(){
  const btn=$('#aihRun');btn.disabled=true;$('#aihResult').replaceChildren();
  try{
   if(mode==='pdf'){if(typeof renderPages!=='function'||!$('#exportBtn'))throw Error('أداة تصدير PDF غير متاحة.');$('#exportBtn').click();status('تم فتح نافذة التصدير الحالية. اختر «حفظ كملف PDF» من خيارات الطباعة.');return}
-  if(mode==='image'){status('جارٍ طلب الصورة من مزود الصور...');const msg=await image(c,prompt);status(msg);return}
+  if(mode==='image'){await window.BookTasks?.begin('توليد صورة');status('جارٍ طلب الصورة من مزود الصور...');const result=await image(c,prompt);await window.BookTasks?.complete({kind:'image',title:'صورة مولّدة',data:result.data,prompt:result.prompt});status(result.message);return}
   await window.BookTasks?.begin('توليد نص');status('جارٍ الاتصال بالمزود وإنشاء المحتوى...');const result=await chat(c,prompt);await window.BookTasks?.complete({kind:'text',title:'نص مولّد',text:result});
   const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=result;box.append(pre);
   const add=document.createElement('button');add.type='button';add.className='btn btn-secondary';add.textContent='إضافة الناتج إلى الصفحة الحالية';add.onclick=()=>addText(result);box.append(add);$('#aihResult').append(box);status('اكتمل توليد النص. راجعه قبل إضافته إلى كتابك.');
