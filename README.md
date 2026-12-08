@@ -1,4 +1,4 @@
-# BOOK GENIUS 📚
+# MEMO 📚
 
 ## Version 0.9 — Academy, Workspace & Device Storage
 - Added a searchable in-app academy with categorized lessons and practical exercises for editor, design, references, AI-assisted books, export, and backup.
@@ -17,7 +17,7 @@
 
 
 
-Arabic-first PWA for creating and editing study books and keeping source references locally.
+MEMO is an Arabic-first PWA for learning, creating and editing study books and keeping source references locally.
 
 
 ## Version 0.7 — Unified AI Provider Hub
