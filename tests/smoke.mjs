@@ -74,6 +74,12 @@ for (const feature of ['بحث عميق في المراجع','ابدأ كتاب�
   check(read('command-center.js').includes(feature), 'Command center missing feature: ' + feature);
 }
 check(read('command-center.css').includes('.bk-command-dialog') && read('command-center.css').includes('@media(max-width:620px)'), 'Command center responsive styling missing');
+check(html.includes('draft-recovery.js') && html.includes('draft-recovery.css'), 'Automatic draft recovery assets are not linked');
+check(sw.includes('draft-recovery.js') && sw.includes('draft-recovery.css'), 'Automatic draft recovery assets are not cached');
+check(sw.includes('book-studio-v22'), 'Service worker cache version was not bumped for draft recovery');
+check(read('app.js').includes("new Event('book-studio-ready')"), 'App-ready event for draft recovery is missing');
+for (const feature of ['saveDraft','restoreDraft','DRAFT_KEY','visibilitychange']) check(read('draft-recovery.js').includes(feature), 'Automatic draft recovery missing feature: ' + feature);
+
 if (failures.length) {
   console.error('BOOK STUDIO smoke checks failed:');
   for (const failure of failures) console.error(' - ' + failure);
