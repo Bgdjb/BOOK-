@@ -70,7 +70,7 @@ for (const feature of ['batchExtract','async function backup','async function re
 
 check(html.includes('command-center.js') && html.includes('command-center.css'), 'Global command center assets are not linked');
 check(sw.includes('command-center.js') && sw.includes('command-center.css'), 'Global command center assets are not cached');
-for (const feature of ['BOOK DEEP SEARCH','ابدأ كتاباً جديداً','تصدير الكتاب PDF','bkCommandOverlay','ArrowDown','Escape']) {
+for (const feature of ['بحث عميق في المراجع','ابدأ كتاباً جديداً','تصدير الكتاب PDF','bkCommandOverlay','ArrowDown','Escape']) {
   check(read('command-center.js').includes(feature), 'Command center missing feature: ' + feature);
 }
 check(read('command-center.css').includes('.bk-command-dialog') && read('command-center.css').includes('@media(max-width:620px)'), 'Command center responsive styling missing');
