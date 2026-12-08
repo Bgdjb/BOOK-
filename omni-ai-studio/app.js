@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='omni.apiBase.v1';let apiBase=(localStorage.getItem(KEY)||'').replace(/\/$/,'');let apiToken=localStorage.getItem('omni.accessToken.v1')||'';let messages=[];let installPrompt=null;
-const api=path=>(apiBase||location.origin)+path;\nconst apiHeaders=extra=>({...extra,Authorization:'Bearer '+apiToken});
+const api=path=>(apiBase||location.origin)+path;
+const apiHeaders=extra=>({...extra,Authorization:'Bearer '+apiToken});
 function setStatus(text,ok=false){$('status').textContent=text;$('status').style.color=ok?'#65d9a8':'#e5b67a'}
 function showPanel(name){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));['chat','coding','research','compare'].forEach(n=>$('panel-'+n).classList.toggle('hidden',n!==name));$('settings').classList.add('hidden')}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));
