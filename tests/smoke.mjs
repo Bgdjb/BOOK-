@@ -40,7 +40,8 @@ for (const id of ['gemini','openrouter','omniroute','arena','coding-router-previ
 check(read('ai-provider-hub.js').includes("$('#exportBtn').click()"), 'AI hub PDF flow does not use the existing export pipeline');
 check(read('ai-provider-hub.js').includes('function apiBase(c)') && read('ai-provider-hub.js').includes('async function testConnection'), 'OmniRoute endpoint validation or connection test is missing');
 check(read('ai-provider-hub.js').includes("base+'/chat/completions'") && read('ai-provider-hub.js').includes("base+'/models'"), 'OmniRoute chat or model discovery endpoint is missing');
-check(read('ai-provider-hub.js').includes('http://localhost:20128/v1') && read('ai-provider-hub.js').includes('aihOmniHelp'), 'OmniRoute local setup guidance is missing');\ncheck(read('ai-provider-hub.js').includes("base='https://api.arena.ai/v1'") && read('ai-provider-hub.js').includes("model=model||'coding-router-preview'"), 'Arena API coding router integration is missing');
+check(read('ai-provider-hub.js').includes('http://localhost:20128/v1') && read('ai-provider-hub.js').includes('aihOmniHelp'), 'OmniRoute local setup guidance is missing');
+check(read('ai-provider-hub.js').includes("base='https://api.arena.ai/v1'") && read('ai-provider-hub.js').includes("model=model||'coding-router-preview'"), 'Arena API coding router integration is missing');
 check(html.includes('platform-suite.js') && html.includes('platform-suite.css'), 'Platform onboarding/personalization assets are not linked');
 check(html.includes('visual-identity-engine.js') && html.includes('visual-identity-engine.css'), 'Visual identity engine assets are not linked');
 check(sw.includes('visual-identity-engine.js') && sw.includes('visual-identity-engine.css') && sw.includes('book-studio-v30'), 'Visual identity engine is not cached in the new PWA version');
