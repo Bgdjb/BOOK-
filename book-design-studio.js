@@ -66,7 +66,7 @@ function makeCover(){
  const themes={midnight:'linear-gradient(145deg,#101827,#263b5b 55%,#735c8c)',academic:'linear-gradient(145deg,#f4ead7,#d8e5dc)',comic:'linear-gradient(145deg,#f6d44b,#f08c52 55%,#e65f71)',minimal:'linear-gradient(145deg,#f7f7f4,#dfe7e7)',geometry:'linear-gradient(145deg,#142e36,#267c79 55%,#e0aa54)'};
  const dark=preset==='midnight'||preset==='geometry',color=dark?'#fff':'#172033';
  const image=coverImageData&&coverImageData.startsWith('data:image/')?'<img class="book-cover-image" src="'+coverImageData+'" alt="صورة الغلاف">':'';
- const html='<div class="book-cover cover-'+preset+'" style="--cover-bg:'+themes[preset]+';--cover-ink:'+color+'">'+image+'<div class="cover-orbit"></div><div class="cover-kicker">BOOK GENIUS • '+(sub?'EDUCATION':'LEARNING')+'</div><div class="cover-title">'+esc(title)+'</div><div class="cover-subtitle">'+esc(sub)+'</div><div class="cover-author">'+esc(author)+'</div><div class="cover-footer">LEARN • CREATE • GROW</div></div>';
+ const html='<div class="book-cover cover-'+preset+'" style="--cover-bg:'+themes[preset]+';--cover-ink:'+color+'">'+image+'<div class="cover-orbit"></div><div class="cover-kicker">MEMO • '+(sub?'EDUCATION':'LEARNING')+'</div><div class="cover-title">'+esc(title)+'</div><div class="cover-subtitle">'+esc(sub)+'</div><div class="cover-author">'+esc(author)+'</div><div class="cover-footer">LEARN • CREATE • GROW</div></div>';
  const current=pages[activePage];
  if(current&&current.mode==='cover'){current.html=html;current.design={...(current.design||{}),frame:'none',pageSize:$('#pageSize')?.value||'a4'}}
  else {pages.push({mode:'cover',html,design:{frame:'none',pageSize:$('#pageSize')?.value||'a4'}});activePage=pages.length-1}
