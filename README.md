@@ -94,3 +94,11 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 - Saved each book's selected visual identity in its local project record and restore it when reopening that project.
 - Added responsive identity controls for mobile and desktop and registered assets in the offline PWA cache.
 - Identity profiles are stored in browser local storage on the current device; they are not automatically synced between devices.
+
+
+## OMNI AI STUDIO — standalone AI workspace
+- Added an installable Arabic-first PWA at `/omni-ai-studio/`, linked from the BOOK GENIUS header.
+- Includes a Node.js gateway for FreeLLMAPI model discovery and chat completions, plus an optional server-side Claude API route.
+- Provider credentials are environment variables on the Node server, never hardcoded in browser files.
+- GitHub Pages serves the PWA only; deploy the Node gateway separately and configure its URL in OMNI Settings for live AI calls.
+- Android and desktop installation use the PWA manifest and service worker. See `omni-ai-studio/README.md` for setup and test instructions.
