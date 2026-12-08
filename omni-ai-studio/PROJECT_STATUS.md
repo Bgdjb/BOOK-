@@ -10,7 +10,7 @@ Updated: 2026-12-08 (after rebrand implementation)
 
 ## Verified from repository files
 - Existing Arabic-first MEMO PWA shell, Node.js API gateway, FreeLLMAPI/Claude request paths, local IndexedDB file vault, local calculator/text/JSON tools, and a new local notes editor with search/export.
-- Existing tests: `test/server.test.js`, `test/tools.test.js`, and `test/memo-rebrand.test.js`; local notes tests are being added.
+- Existing tests: `test/server.test.js`, `test/tools.test.js`, `test/memo-rebrand.test.js`, and `test/notes.test.js`.
 - Existing workflows: `.github/workflows/omni-tests.yml`, `pages.yml`, and `quality.yml`.
 - MEMO rebrand applied on the working branch: title, visible UI copy, manifest, package metadata, icon, cache version, server startup label and documentation.
 - PDF/image extraction is not implemented in the current vault flow; those files are stored but not analyzed.
