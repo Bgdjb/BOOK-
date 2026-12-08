@@ -142,3 +142,10 @@ for (const feature of ['أدوات المستندات والتنسيق','أدو�
 check(sw.includes('memo-v38'), 'Service worker cache version was not bumped for creative suite');
 
 check(!read('book-design-studio.js').includes('BOOK GENIUS'), 'Old BOOK GENIUS label remains in generated cover branding');
+
+
+for (const asset of ['memo-pro-workspace.js','memo-pro-workspace.css','font-catalog-1000.json']) { check(html.includes(asset), 'MEMO Pro workspace asset is not linked: '+asset); check(sw.includes(asset), 'MEMO Pro workspace asset is not cached: '+asset); }
+const fontCatalog=JSON.parse(read('font-catalog-1000.json'));
+check(fontCatalog.count===1000 && fontCatalog.fonts.length===1000, 'Font catalog must contain exactly 1000 family entries');
+for (const feature of ['استوديو الصور المتقدم','Word المتقدم','مكتبة الخطوط — 1000 عائلة','memo-layer-list','cropApply','applyFilter','findText','replaceText','addToc','addFootnote','memo-font-favs-only','Google Fonts']) check(read('memo-pro-workspace.js').includes(feature), 'MEMO Pro workspace feature missing: '+feature);
+check(sw.includes('memo-v39'), 'Service worker cache version was not bumped for MEMO Pro workspace');
