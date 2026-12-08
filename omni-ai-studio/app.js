@@ -5,7 +5,7 @@ const api=p=>(apiBase||location.origin)+p,headers=x=>({...x,Authorization:'Beare
 const profile=()=>({name:localStorage.getItem('omni.profileName')||'',notes:localStorage.getItem('omni.profileNotes')||''});
 function systemPrompt(){const p=profile();return 'أنت OMNI، مساعد شخصي عربي متعدد المهام. كن واضحاً وعملياً. لا تدّع تنفيذ عمليات أو الوصول إلى ملفات أو تطبيقات لم تنفذها فعلاً. اسأل عن الإذن قبل أي إجراء خارجي أو تغيير دائم. اشرح القيود والرسوم والحصص بوضوح. ساعد في التخطيط والبرمجة والتحليل والتعلم. '+(p.name?'طريقة مخاطبة المستخدم: '+p.name+'. ':'')+(p.notes?'تفضيلات المستخدم: '+p.notes:'')}
 function setStatus(t,ok=false){$('status').textContent=t;$('status').style.color=ok?'#65d9a8':'#e5b67a'}
-function showPanel(n){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.panel===n));['chat','files','coding','improve','integrations'].forEach(k=>$('panel-'+k).classList.toggle('hidden',k!==n));$('settings').classList.add('hidden');if(n==='files'){refreshVault()}if(n==='improve'||n==='integrations'){}}
+function showPanel(n){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.panel===n));['chat','tools','files','coding','improve','integrations'].forEach(k=>$('panel-'+k).classList.toggle('hidden',k!==n));$('settings').classList.add('hidden');if(n==='files'){refreshVault()}if(n==='improve'||n==='integrations'){}}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{showPanel('chat');$('prompt').value=b.dataset.prompt;$('prompt').focus()}));
 $('settingsBtn').addEventListener('click',()=>{$('settings').classList.remove('hidden');$('apiBase').value=apiBase;$('apiToken').value=apiToken;$('profileName').value=profile().name;$('profileNotes').value=profile().notes});
@@ -28,6 +28,23 @@ async function refreshVault(){try{const files=await allFiles(),list=$('fileList'
 $('saveFiles').addEventListener('click',async()=>{const files=[...$('fileInput').files];if(!files.length){alert('اختر ملفاً أولاً');return}const b=$('saveFiles');b.disabled=true;try{for(const f of files)await storeFile(f);$('fileInput').value='';await refreshVault()}catch(e){$('storageInfo').textContent='تعذر الحفظ. قد تكون مساحة المتصفح غير كافية: '+e.message}finally{b.disabled=false}});
 async function checkUpdates(){try{const r=await fetch(api('/api/updates'),{headers:headers({})}),d=await r.json();if(!r.ok)throw new Error(d.error||'update check failed');$('updateDetails').textContent='أحدث FreeLLMAPI: '+(d.latestTag||'غير معروف')+' · المتتبع: '+(d.trackedTag||'—')+' · OMNI: '+d.omniVersion+' · إصدار الخادم: '+d.gatewayVersion+' · '+(d.releaseUrl||'')}catch(e){$('updateDetails').textContent='فحص الإصدارات يحتاج اتصال خادم صالحاً: '+e.message}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').classList.add('hidden')});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+function calculateExpression(source){
+ const s=String(source||'').replace(/\s+/g,'');if(!s||s.length>120)throw new Error('اكتب عملية قصيرة وصحيحة');
+ const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/^\-]/g)||[];if(tokens.join('')!==s)throw new Error('يوجد رمز غير مسموح به');
+ let i=0;const peek=()=>tokens[i],take=()=>tokens[i++];
+ function primary(){if(peek()==='('){take();const v=expr();if(take()!==')')throw new Error('قوس غير مغلق');return v}const t=take();if(!t||!/^((\d+(\.\d*)?)|(\.\d+))$/.test(t))throw new Error('صيغة العملية غير صحيحة');return Number(t)}
+ function power(){let a=primary();if(peek()==='^'){take();a=Math.pow(a,unary())}return a}
+ function unary(){if(peek()==='+'){take();return unary()}if(peek()==='-'){take();return -unary()}return power()}
+ function term(){let a=unary();while(peek()==='*'||peek()==='/'){const op=take(),b=unary();if(op==='/'&&b===0)throw new Error('لا يمكن القسمة على صفر');a=op==='*'?a*b:a/b}return a}
+ function expr(){let a=term();while(peek()==='+'||peek()==='-'){const op=take(),b=term();a=op==='+'?a+b:a-b}return a}
+ const result=expr();if(i!==tokens.length||!Number.isFinite(result))throw new Error('العملية غير مكتملة أو نتيجتها غير صالحة');return result
+}
+$('toolCalcRun').addEventListener('click',()=>{try{$('toolCalcResult').textContent='النتيجة: '+calculateExpression($('toolCalcInput').value)}catch(e){$('toolCalcResult').textContent='خطأ: '+e.message}});
+$('toolTextRun').addEventListener('click',()=>{const t=$('toolTextInput').value,words=t.match(/[\p{L}\p{N}]+/gu)||[],lines=t? t.split(/\r?\n/).length:0,paragraphs=t.trim()?t.trim().split(/\n\s*\n/).length:0,minutes=Math.max(1,Math.ceil(words.length/200));$('toolTextResult').textContent='الكلمات: '+words.length+' · الحروف: '+t.length+' · بدون مسافات: '+t.replace(/\s/g,'').length+' · الأسطر: '+lines+' · الفقرات: '+paragraphs+' · قراءة تقريبية: '+minutes+' دقيقة'});
+function handleJSON(minify){try{const value=JSON.parse($('toolJsonInput').value);$('toolJsonInput').value=JSON.stringify(value,nullify?null:2);$('toolJsonResult').textContent='JSON صحيح ✓';}catch(e){$('toolJsonResult').textContent='JSON غير صحيح: '+e.message}}
+$('toolJsonFormat').addEventListener('click',()=>handleJSON(false));
+$('toolJsonMinify').addEventListener('click',()=>handleJSON(true));
+\nif('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});check();refreshVault();
 })();
