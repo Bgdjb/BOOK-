@@ -13,7 +13,7 @@ Requires Node.js 20 or later.
 
 1. Install Node.js from https://nodejs.org/en/download/.
 2. Run FreeLLMAPI separately and create a unified API key in its dashboard.
-3. Copy `.env.example` to `.env` and set `FREEAPI_BASE_URL` and `FREEAPI_API_KEY`. Optionally set `ANTHROPIC_API_KEY`.
+3. Copy `.env.example` to `.env`. Set a long random `OMNI_ACCESS_TOKEN`, plus `FREEAPI_BASE_URL` and `FREEAPI_API_KEY`. Optionally set `ANTHROPIC_API_KEY`.
 4. Export the variables in your host environment, then run `npm start`.
 5. Open http://127.0.0.1:8787.
 
@@ -24,6 +24,7 @@ The folder can be hosted as a static PWA under GitHub Pages at `/omni-ai-studio/
 
 ## Security
 - Provider credentials are read only from server environment variables and never sent to browser JavaScript.
+- All `/api/*` routes require the private `OMNI_ACCESS_TOKEN`; enter the same token in OMNI Settings. The token is stored in the browser's local storage, so use it only on a trusted device.
 - Do not expose the Node server directly to the public internet without HTTPS, authentication, and an appropriate reverse proxy. The included per-IP rate limiter is only a basic safeguard.
 - Keep the FreeLLMAPI dashboard and unified key private. Do not bind a single-user FreeLLMAPI instance to an untrusted public network.
 - The Claude API route uses an Anthropic developer API key. A Claude.ai website login is not an API credential.
