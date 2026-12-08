@@ -30,6 +30,8 @@ check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio
 check(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');
 check(read('device-companion.js').includes('getUserMedia') && read('device-companion.js').includes('book:restore-task'), 'Camera permission and task recovery are missing');
 check(read('ai-studio.js').includes('saveMakerDraft') && read('ai-studio.js').includes('BookTasks?.complete'), 'AI maker draft and task persistence are missing');
+check(read('ai-provider-hub.js').includes("BookTasks?.begin('توليد صورة')") && read('ai-provider-hub.js').includes("kind:'image'"), 'Image generation task recovery is missing');
+check(read('device-companion.js').includes('book_device_profile_v1') && read('device-companion.js').includes('getUserMedia'), 'Per-device identity or explicit camera permission is missing');
 check(read('ai-studio.js').includes('aistudio.google.com/app/apikey'), 'Gemini API key help link is missing');
 check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
 check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
