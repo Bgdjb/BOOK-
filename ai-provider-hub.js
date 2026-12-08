@@ -31,7 +31,8 @@ function mount(){
  <p class="aih-warning">تنبيه: لا توجد خدمة تضمن استخدامًا مجانيًا أو غير محدود. بعض النماذج تحتاج حسابًا ومفتاحًا وقد تفرض حدودًا أو رسومًا. لا تدخل أسرارًا أو بيانات شخصية. راجع المصادر والناتج قبل استخدامه.</p>`;
  const before=editor.querySelector('#aiMaker')||editor.querySelector('.section-heading');
  (before||editor.firstChild).insertAdjacentElement(before?'afterend':'afterbegin',host);
- const cfg=state();\n $('#aihPrompt').value=localStorage.getItem('book_ai_hub_prompt_v1')||'';$('#aihPrompt').addEventListener('input',()=>localStorage.setItem('book_ai_hub_prompt_v1',$('#aihPrompt').value));
+ const cfg=state();
+ $('#aihPrompt').value=localStorage.getItem('book_ai_hub_prompt_v1')||'';$('#aihPrompt').addEventListener('input',()=>localStorage.setItem('book_ai_hub_prompt_v1',$('#aihPrompt').value));
  $('#aihProvider').value=cfg.provider||'gemini';$('#aihKey').value=cfg.key||'';$('#aihModel').value=cfg.model||providers[cfg.provider||'gemini'].model;$('#aihBase').value=cfg.base||'';
  updateProvider();
  $('#aihProvider').addEventListener('change',()=>{const p=$('#aihProvider').value;$('#aihModel').value=providers[p].model;updateProvider()});
@@ -89,5 +90,6 @@ async function run(){
  }catch(e){console.error(e);await window.BookTasks?.fail(e.message||'تعذر التنفيذ');status('تعذر التنفيذ: '+(e.message||'خطأ غير معروف'))}
  finally{btn.disabled=false}
 }
-window.addEventListener('book:restore-task',event=>{const r=event.detail;if(!r)return;if(r.kind==='image'&&r.data&&Array.isArray(pages)&&pages[activePage||0]){const p=pages[activePage||0];p.html=(p.html||'')+'<figure class=\"ai-generated-image\"><img src=\"'+r.data+'\" alt=\"'+esc(r.prompt||'صورة محفوظة')+'\"><figcaption>صورة محفوظة من مهمة سابقة</figcaption></figure>';renderPages();status('تمت استعادة الصورة. احفظ الكتاب للاحتفاظ بها.')}else if(r.kind==='text'&&r.text){const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=r.text;box.append(pre);$('#aihResult')?.append(box);status('تمت استعادة النص المولّد.')}});\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,750));else setTimeout(mount,750);
+window.addEventListener('book:restore-task',event=>{const r=event.detail;if(!r)return;if(r.kind==='image'&&r.data&&Array.isArray(pages)&&pages[activePage||0]){const p=pages[activePage||0];p.html=(p.html||'')+'<figure class="ai-generated-image"><img src="'+r.data+'" alt="'+esc(r.prompt||'صورة محفوظة')+'"><figcaption>صورة محفوظة من مهمة سابقة</figcaption></figure>';renderPages();status('تمت استعادة الصورة. احفظ الكتاب للاحتفاظ بها.')}else if(r.kind==='text'&&r.text){const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=r.text;box.append(pre);$('#aihResult')?.append(box);status('تمت استعادة النص المولّد.')}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,750));else setTimeout(mount,750);
 })();
