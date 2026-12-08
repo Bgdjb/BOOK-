@@ -6,7 +6,8 @@ const KEY='book_ai_hub_v1';
 const providers={
  gemini:{label:'Gemini',kind:'text',free:'نص: تتوفر مستويات مجانية محدودة لبعض النماذج؛ راجع حدود حسابك.',keyLabel:'مفتاح Google AI Studio',model:'gemini-2.5-flash'},
  openrouter:{label:'OpenRouter Free',kind:'text',free:'النماذج المجانية محدودة بالطلبات والتوفر؛ اختر openrouter/free.',keyLabel:'مفتاح OpenRouter',model:'openrouter/free'},
- omniroute:{label:'OmniRoute',kind:'text',free:'بوابة محلية أو مستضافة تجمع مزودين موصولين بك. تحتاج تشغيل خادم OmniRoute وربط مزود واحد على الأقل وإنشاء مفتاح من لوحة API Keys.',keyLabel:'مفتاح OmniRoute من Dashboard → API Keys',model:'auto'},\n arena:{label:'Arena API',kind:'text',free:'بوابة نماذج متوافقة مع OpenAI. الاستخدام مرتبط برصيد وحدود حسابك؛ coding-router-preview مخصص لأدوات البرمجة.',keyLabel:'مفتاح Arena API من صفحة Keys',model:'coding-router-preview'},
+ omniroute:{label:'OmniRoute',kind:'text',free:'بوابة محلية أو مستضافة تجمع مزودين موصولين بك. تحتاج تشغيل خادم OmniRoute وربط مزود واحد على الأقل وإنشاء مفتاح من لوحة API Keys.',keyLabel:'مفتاح OmniRoute من Dashboard → API Keys',model:'auto'},
+ arena:{label:'Arena API',kind:'text',free:'بوابة نماذج متوافقة مع OpenAI. الاستخدام مرتبط برصيد وحدود حسابك؛ coding-router-preview مخصص لأدوات البرمجة.',keyLabel:'مفتاح Arena API من صفحة Keys',model:'coding-router-preview'},
  pollinations:{label:'Pollinations',kind:'both',free:'يتطلب مفتاحًا؛ الإتاحة والحدود والنماذج قد تتغير.',keyLabel:'مفتاح Pollinations Pay المؤقت (sk_)',model:'openai/gpt-5.4-nano'},
  custom:{label:'مزود متوافق مع OpenAI',kind:'text',free:'قد يكون مجانيًا أو مدفوعًا حسب المزود.',keyLabel:'مفتاح المزود',model:''}
 };
@@ -67,7 +68,8 @@ async function chat(c,prompt){
  let base,model=c.model;
  if(c.provider==='openrouter'){base='https://openrouter.ai/api/v1';model=model||'openrouter/free'}
  else if(c.provider==='pollinations'){base='https://gen.pollinations.ai/v1';model=model||'openai'}
- else if(c.provider==='omniroute'){base=apiBase(c);model=model||'auto'}\n else if(c.provider==='arena'){base='https://api.arena.ai/v1';model=model||'coding-router-preview'}
+ else if(c.provider==='omniroute'){base=apiBase(c);model=model||'auto'}
+ else if(c.provider==='arena'){base='https://api.arena.ai/v1';model=model||'coding-router-preview'}
  else {base=c.base.replace(/\/$/,'');if(!/^https:\/\//i.test(base))throw Error('عنوان API يجب أن يبدأ بـ https://');}
  const r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model,messages:[{role:'user',content:prompt}],temperature:0.7})});
  const d=await r.json();if(!r.ok)throw Error(d.error?.message||'تعذر الاتصال بمزود الذكاء الاصطناعي');return d.choices?.[0]?.message?.content||'لم يُرجع النموذج نصًا.';
