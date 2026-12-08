@@ -1,7 +1,7 @@
 {
-  "name": "BOOK STUDIO",
-  "short_name": "BOOK",
-  "description": "استوديو تعليمي عربي للكتب والتصميم والتعلّم",
+  "name": "MEMO — Learn. Understand. Create. Remember.",
+  "short_name": "MEMO",
+  "description": "مساحة عربية للتعلّم وإنشاء الكتب والمذكرات والتصميم وحفظ المعرفة",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,7 +14,7 @@
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

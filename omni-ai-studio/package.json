@@ -1,8 +1,8 @@
 {
-  "name": "omni-ai-studio",
+  "name": "memo",
   "version": "0.2.0",
   "private": true,
-  "description": "Arabic-first PWA frontend and lightweight Node.js API gateway for FreeLLMAPI and Claude API",
+  "description": "Arabic-first MEMO PWA and Node.js API gateway for learning, books and AI",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

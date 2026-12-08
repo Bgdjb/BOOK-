@@ -1,10 +1,10 @@
-/* BOOK STUDIO — non-destructive runtime health checks */
+/* MEMO — non-destructive runtime health checks */
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 function mount(){
  const host=$('#view-studio');if(!host||$('#studioHealth'))return;
  const panel=document.createElement('section');panel.id='studioHealth';panel.className='panel studio-health';
- panel.innerHTML='<div class="panel-head"><div><h3>🩺 فحص سلامة BOOK STUDIO</h3><p class="muted">اختبارات تشخيصية لا تغيّر كتبك أو ملفاتك.</p></div><button id="runStudioHealth" class="btn btn-secondary" type="button">تشغيل الفحص</button></div><div id="studioHealthResults" class="health-results"><p class="muted">اضغط تشغيل الفحص لعرض حالة المكونات الأساسية.</p></div>';
+ panel.innerHTML='<div class="panel-head"><div><h3>🩺 فحص سلامة MEMO</h3><p class="muted">اختبارات تشخيصية لا تغيّر كتبك أو ملفاتك.</p></div><button id="runStudioHealth" class="btn btn-secondary" type="button">تشغيل الفحص</button></div><div id="studioHealthResults" class="health-results"><p class="muted">اضغط تشغيل الفحص لعرض حالة المكونات الأساسية.</p></div>';
  const notice=host.querySelector('.notice');(notice||host).insertAdjacentElement('afterend',panel);
  $('#runStudioHealth').addEventListener('click',run);
 }

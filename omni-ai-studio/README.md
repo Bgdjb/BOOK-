@@ -1,4 +1,4 @@
-# OMNI AI
+# MEMO
 
 Arabic-first installable PWA and Node.js gateway for a personal multi-model assistant.
 
@@ -23,7 +23,7 @@ Requires Node.js 20.18+ (use an Active or Maintenance LTS release).
 GitHub Pages hosts the PWA only; it cannot run Node.js. Deploy `server.js` on a Node-capable host with HTTPS. Set `CORS_ORIGINS` to the exact Pages origin and set the secrets as server environment variables. The API requires `OMNI_ACCESS_TOKEN`.
 
 ## Updates
-- OMNI PWA updates when GitHub Pages publishes a new build; the service worker refreshes its cached assets.
+- MEMO PWA updates when GitHub Pages publishes a new build; the service worker refreshes its cached assets.
 - The scheduled workflow checks the upstream FreeLLMAPI release feed every six hours and updates `upstream-version.json`; this triggers a Pages deployment.
 - This monitor does not silently replace a separately installed FreeLLMAPI server binary/container. Updating that server is a separate deployment operation and should preserve its data volume and configuration.
 - FreeLLMAPI's own model catalog and provider routing can update independently according to its upstream configuration.
@@ -31,7 +31,7 @@ GitHub Pages hosts the PWA only; it cannot run Node.js. Deploy `server.js` on a 
 ## Files and privacy
 - Local file vault uses browser IndexedDB and is subject to device/browser storage quotas. Large files may exceed available quota; this is not unlimited storage.
 - Only text file types listed above are currently injected into chat context.
-- Chat history, assistant preferences, and the OMNI access token are stored in browser local storage on this device. Do not use a shared/public device for private credentials.
+- Chat history, assistant preferences, and the gateway access token are stored in browser local storage on this device. Do not use a shared/public device for private credentials.
 - Provider API keys remain on the Node.js server, never in browser code.
 - Never expose the gateway publicly without HTTPS, authentication, and an appropriately configured reverse proxy.
 

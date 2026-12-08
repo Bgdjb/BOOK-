@@ -1,4 +1,4 @@
-/* BOOK STUDIO — modular AI provider hub (bring-your-own-key; keys stay in sessionStorage) */
+/* MEMO — modular AI provider hub (bring-your-own-key; keys stay in sessionStorage) */
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

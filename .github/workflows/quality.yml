@@ -1,9 +1,9 @@
-name: BOOK STUDIO quality checks
+name: MEMO quality checks
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/multi-source-studio]
+    branches: [main, feature/multi-source-studio, memo-rebrand]
   workflow_dispatch:
 permissions:
   contents: read
