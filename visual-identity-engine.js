@@ -21,7 +21,7 @@
     const p=active(), root=document.documentElement, c=p.colors||{};
     Object.entries({bg:'--bg',panel:'--panel',panel2:'--panel2',text:'--text',muted:'--muted',accent:'--accent',accent2:'--accent2',line:'--line'}).forEach(([k,v])=>{if(c[k])root.style.setProperty(v,c[k])});
     root.style.setProperty('--radius',(Number(p.radius)||18)+'px');
-    root.style.setProperty('--ui-scale',(Number(p.scale)||100)+'%');
+    root.style.setProperty('--ui-scale',String((Number(p.scale)||100)/100));
     root.style.setProperty('--ui-font',p.font||'Cairo');
     root.dataset.density=p.density||'comfortable';
     root.dataset.identity=p.id;
@@ -62,7 +62,7 @@
     document.body.append(modal);
     modal.addEventListener('click',e=>{if(e.target.matches('[data-close]'))closeModal()});
     $('#bkIdentityClose',modal)?.addEventListener('click',closeModal);
-    $('#bkIdentitySelect',modal).addEventListener('change',e=>{state.activeId=e.target.value;persist();apply();renderModal()});
+    $('#bkIdentitySelect',modal).addEventListener('change',e=>{state.activeId=e.target.value;persist();apply();if(state.projectId)document.dispatchEvent(new CustomEvent('book:identity-project-change',{detail:{projectId:state.projectId,identityId:state.activeId}}));renderModal()});
     $('#bkIdentitySave',modal).onclick=()=>{persist();apply();announce('تم حفظ الهوية بنجاح ✓')};
     $('#bkIdentityReset',modal).onclick=()=>{const base=clone(DEFAULTS[0]);const i=state.profiles.findIndex(x=>x.id===state.activeId);if(i>=0)state.profiles[i]=base;else state.profiles.unshift(base);state.activeId=base.id;persist();apply();renderModal();announce('تمت استعادة الهوية الأصلية')};
     $('#bkIdentityNew',modal).onclick=()=>{const name=prompt('اسم الهوية الجديدة:','هويتي الجديدة');if(!name)return;const p=clone(active());p.id='identity-'+Date.now().toString(36);p.name=name.trim().slice(0,50);state.profiles.push(p);state.activeId=p.id;persist();apply();renderModal();announce('تم إنشاء هوية جديدة')};
