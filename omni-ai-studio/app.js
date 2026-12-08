@@ -29,22 +29,12 @@ $('saveFiles').addEventListener('click',async()=>{const files=[...$('fileInput')
 async function checkUpdates(){try{const r=await fetch(api('/api/updates'),{headers:headers({})}),d=await r.json();if(!r.ok)throw new Error(d.error||'update check failed');$('updateDetails').textContent='أحدث FreeLLMAPI: '+(d.latestTag||'غير معروف')+' · المتتبع: '+(d.trackedTag||'—')+' · OMNI: '+d.omniVersion+' · إصدار الخادم: '+d.gatewayVersion+' · '+(d.releaseUrl||'')}catch(e){$('updateDetails').textContent='فحص الإصدارات يحتاج اتصال خادم صالحاً: '+e.message}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').classList.add('hidden')});
 
-function calculateExpression(source){
- const s=String(source||'').replace(/\s+/g,'');if(!s||s.length>120)throw new Error('اكتب عملية قصيرة وصحيحة');
- const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/^\-]/g)||[];if(tokens.join('')!==s)throw new Error('يوجد رمز غير مسموح به');
- let i=0;const peek=()=>tokens[i],take=()=>tokens[i++];
- function primary(){if(peek()==='('){take();const v=expr();if(take()!==')')throw new Error('قوس غير مغلق');return v}const t=take();if(!t||!/^((\d+(\.\d*)?)|(\.\d+))$/.test(t))throw new Error('صيغة العملية غير صحيحة');return Number(t)}
- function power(){let a=primary();if(peek()==='^'){take();a=Math.pow(a,unary())}return a}
- function unary(){if(peek()==='+'){take();return unary()}if(peek()==='-'){take();return -unary()}return power()}
- function term(){let a=unary();while(peek()==='*'||peek()==='/'){const op=take(),b=unary();if(op==='/'&&b===0)throw new Error('لا يمكن القسمة على صفر');a=op==='*'?a*b:a/b}return a}
- function expr(){let a=term();while(peek()==='+'||peek()==='-'){const op=take(),b=term();a=op==='+'?a+b:a-b}return a}
- const result=expr();if(i!==tokens.length||!Number.isFinite(result))throw new Error('العملية غير مكتملة أو نتيجتها غير صالحة');return result
-}
-$('toolCalcRun').addEventListener('click',()=>{try{$('toolCalcResult').textContent='النتيجة: '+calculateExpression($('toolCalcInput').value)}catch(e){$('toolCalcResult').textContent='خطأ: '+e.message}});
-$('toolTextRun').addEventListener('click',()=>{const t=$('toolTextInput').value,words=t.match(/[\p{L}\p{N}]+/gu)||[],lines=t? t.split(/\r?\n/).length:0,paragraphs=t.trim()?t.trim().split(/\n\s*\n/).length:0,minutes=Math.max(1,Math.ceil(words.length/200));$('toolTextResult').textContent='الكلمات: '+words.length+' · الحروف: '+t.length+' · بدون مسافات: '+t.replace(/\s/g,'').length+' · الأسطر: '+lines+' · الفقرات: '+paragraphs+' · قراءة تقريبية: '+minutes+' دقيقة'});
-function handleJSON(minify){try{const value=JSON.parse($('toolJsonInput').value);$('toolJsonInput').value=JSON.stringify(value,minify?null:2);$('toolJsonResult').textContent='JSON صحيح ✓';}catch(e){$('toolJsonResult').textContent='JSON غير صحيح: '+e.message}}
+
+$('toolCalcRun').addEventListener('click',()=>{try{$('toolCalcResult').textContent='النتيجة: '+OMNITools.calculateExpression($('toolCalcInput').value)}catch(e){$('toolCalcResult').textContent='خطأ: '+e.message}});
+$('toolTextRun').addEventListener('click',()=>{const r=OMNITools.analyzeText($('toolTextInput').value);$('toolTextResult').textContent='الكلمات: '+r.words+' · الحروف: '+r.characters+' · بدون مسافات: '+r.charactersNoSpaces+' · الأسطر: '+r.lines+' · الفقرات: '+r.paragraphs+' · قراءة تقريبية: '+r.readingMinutes+' دقيقة'});
+function handleJSON(minify){try{$('toolJsonInput').value=OMNITools.formatJSON($('toolJsonInput').value,minify);$('toolJsonResult').textContent='JSON صحيح ✓'}catch(e){$('toolJsonResult').textContent='JSON غير صحيح: '+e.message}}
 $('toolJsonFormat').addEventListener('click',()=>handleJSON(false));
 $('toolJsonMinify').addEventListener('click',()=>handleJSON(true));
-\nif('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});check();refreshVault();
 })();
