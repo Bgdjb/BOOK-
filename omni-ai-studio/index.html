@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101323"><meta name="description" content="OMNI AI STUDIO — مركز موحد للذكاء الاصطناعي والبرمجة والبحث">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+<title>OMNI AI STUDIO</title>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="logo">O</span><span>OMNI <small>AI STUDIO</small></span></a><div class="top-actions"><span id="status" class="status">غير متصل</span><button id="installBtn" class="secondary hidden">تثبيت</button><a class="secondary" href="../">العودة إلى BOOK</a></div></header>
+<main class="shell">
+<section class="hero"><div><p class="eyebrow">ONE WORKSPACE · MANY MODELS</p><h1>كل أدواتك الذكية، <em>في مكان واحد.</em></h1><p>محادثة، برمجة، تحليل ملفات، ومقارنة نماذج — مع تحكم واضح في مزود الخدمة ومفاتيحك.</p><div class="hero-actions"><button id="checkBtn" class="primary">فحص الاتصال</button><button id="settingsBtn" class="secondary">إعدادات الربط</button></div></div><div class="orb" aria-hidden="true"><span>AI</span><i></i></div></section>
+<section class="grid">
+<aside class="panel sidebar"><div class="panel-head"><h2>مساحة العمل</h2><span class="pill">BETA</span></div><button class="nav active" data-panel="chat">✦ المحادثة الذكية</button><button class="nav" data-panel="coding">⌘ مساعد البرمجة</button><button class="nav" data-panel="research">⌕ البحث والتحليل</button><button class="nav" data-panel="compare">⇄ مقارنة النماذج</button><div class="side-note"><b>تنبيه الخصوصية</b><p>لا تضع مفاتيح API في المحادثة. تُحفظ إعدادات عنوان الخادم فقط على جهازك.</p></div></aside>
+<div class="maincol">
+<section id="panel-chat" class="panel workspace">
+<div class="panel-head"><div><p class="eyebrow">AI WORKSPACE</p><h2>المحادثة الذكية</h2></div><select id="modelSelect" aria-label="اختر النموذج"><option value="">حمّل النماذج أولاً</option></select></div>
+<div id="messages" class="messages"><div class="welcome"><div class="welcome-icon">✦</div><h3>ابدأ من هنا</h3><p>اسأل، اكتب كوداً، أو اطلب شرح ملف. يلزم ربط خادم OMNI بموجّه FreeLLMAPI أولاً.</p></div></div>
+<form id="chatForm" class="composer"><textarea id="prompt" rows="2" placeholder="اكتب طلبك هنا..." required></textarea><button class="primary send" type="submit">إرسال ↑</button></form><div class="composer-foot"><span id="chatHint">تأكد من إعداد الخادم قبل الإرسال.</span><button id="clearBtn" class="text-button" type="button">مسح المحادثة</button></div>
+</section>
+<section id="panel-coding" class="panel info-panel hidden"><p class="eyebrow">CODE ASSISTANT</p><h2>مساعد البرمجة</h2><p>استخدم المحادثة لشرح ملفات مشروعك، تصميم بنية التطبيق، كتابة الأكواد، ومراجعة الأخطاء. رفع المستودعات وتشغيل الكود داخل بيئة معزولة سيضافان في مرحلة لاحقة.</p><button class="primary" data-start-chat>ابدأ مهمة برمجية</button></section>
+<section id="panel-research" class="panel info-panel hidden"><p class="eyebrow">RESEARCH DESK</p><h2>البحث والتحليل</h2><p>اطلب تلخيص نصوص ومقارنة معلومات قدمتها. نتائج الإنترنت الحية تحتاج مزود بحث مستقل؛ لا يدّعي OMNI أنه يبحث في الويب تلقائياً حالياً.</p><button class="primary" data-start-chat>ابدأ التحليل</button></section>
+<section id="panel-compare" class="panel info-panel hidden"><p class="eyebrow">MODEL LAB</p><h2>مقارنة النماذج</h2><p>اختر نموذجاً من قائمة FreeLLMAPI واطلب منه إجابة، ثم بدّل النموذج وأعد السؤال. المقارنة المتزامنة متعددة النماذج قيد التطوير.</p><button class="primary" data-start-chat>افتح المحادثة</button></section>
+<section id="settings" class="panel settings hidden"><div class="panel-head"><div><p class="eyebrow">CONNECTIONS</p><h2>إعدادات الربط</h2></div><button id="closeSettings" class="text-button">إغلاق ×</button></div>
+<label>عنوان خادم OMNI (Node.js)<input id="apiBase" type="url" placeholder="مثال: https://your-omni-server.example"></label>
+<p class="hint">إذا كان الخادم يعمل على نفس الجهاز، اترك الحقل فارغاً. إذا كان التطبيق على GitHub Pages والخادم مستضافاً في مكان آخر، ضع عنوان الخادم هنا.</p>
+<div class="setting-actions"><button id="saveSettings" class="primary">حفظ العنوان</button><button id="testSettings" class="secondary">اختبار الاتصال</button></div>
+<div id="healthDetails" class="health">لم يتم فحص الخادم بعد.</div>
+<div class="notice"><b>إعداد الخادم:</b> ضع مفتاح FreeLLMAPI الموحد في متغير البيئة <code>FREEAPI_API_KEY</code>، وعنوانه في <code>FREEAPI_BASE_URL</code>. ويمكن إضافة مفتاح Claude API في <code>ANTHROPIC_API_KEY</code>. لا تستخدم كلمة مرور حساب Claude.ai هنا.</div>
+</section>
+</div></section>
+<footer>OMNI AI STUDIO <span>إصدار أولي — تكامل آمن قابل للتوسّع</span></footer>
+</main><script src="./app.js"></script>
+</body></html>
