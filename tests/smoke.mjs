@@ -27,6 +27,10 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
 check(sw.includes("memo-studio-v31"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio.js').includes('visualProfile.coverIdeas'), 'Visual learning profile is not connected to automatic book generation');
+check(read('index.html').includes('free-tools.js') && read('index.html').includes('free-tools.css'), 'Free toolbox assets are not linked');
+check(read('sw.js').includes('free-tools.js') && read('sw.js').includes('free-tools.css'), 'Free toolbox assets are not cached');
+for (const feature of ['mtText','mtCleanRun','mtJsonRun','mtBase64','mtUrl','mtCsvRun']) check(read('free-tools.js').includes(feature), 'Free toolbox missing feature: ' + feature);
+check(read('index.html').includes('<span class="brand-mark">M</span>') && read('manifest.webmanifest').includes('"short_name": "MEMO"'), 'MEMO identity branding is incomplete');
 check(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');
 check(read('device-companion.js').includes('getUserMedia') && read('device-companion.js').includes('book:restore-task'), 'Camera permission and task recovery are missing');
 check(read('ai-studio.js').includes('saveMakerDraft') && read('ai-studio.js').includes('BookTasks?.complete'), 'AI maker draft and task persistence are missing');
