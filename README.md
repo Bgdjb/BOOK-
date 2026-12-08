@@ -97,7 +97,7 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 
 
 ## OMNI AI STUDIO — standalone AI workspace
-- Added an installable Arabic-first PWA at `/omni-ai-studio/`, linked from the BOOK GENIUS header.
+- Added an installable Arabic-first PWA at `/omni-ai-studio/`, linked from the MEMO header.
 - Includes a Node.js gateway for FreeLLMAPI model discovery and chat completions, plus an optional server-side Claude API route.
 - Provider credentials are environment variables on the Node server, never hardcoded in browser files.
 - GitHub Pages serves the PWA only; deploy the Node gateway separately and configure its URL in OMNI Settings for live AI calls.
