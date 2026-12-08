@@ -1,9 +1,10 @@
-name: OMNI checks and upstream release monitor
+name: MEMO checks and upstream release monitor
 on:
   push:
     paths:
       - "omni-ai-studio/**"
       - ".github/workflows/omni-tests.yml"
+      - "scripts/**"
   pull_request:
     paths:
       - "omni-ai-studio/**"
@@ -25,12 +26,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-      - run: node --check server.js
-      - run: node --check app.js
-      - run: node --check tools.js
-      - run: npm test
+      - name: Check all project JavaScript files
+        run: |
+          find . -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -not -path '*/node_modules/*' -print0 | xargs -0 -r -n1 node --check
+          node --check ../scripts/memo-rebrand.mjs
+      - name: Preview MEMO rebrand (dry run only)
+        run: node ../scripts/memo-rebrand.mjs --root .
+      - name: Run automated tests
+        run: npm test
       - name: Track newest FreeLLMAPI release
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
         with:
           script: |
@@ -64,4 +69,4 @@ jobs:
               sha: currentFile.sha,
               branch: context.ref.replace("refs/heads/", "")
             });
-            core.notice("Tracked new FreeLLMAPI release " + release.tag_name + ". Pages deployment will refresh OMNI's release metadata.");
+            core.notice("Tracked new FreeLLMAPI release " + release.tag_name + ". Pages deployment will refresh MEMO's release metadata.");
