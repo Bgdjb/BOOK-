@@ -1,4 +1,4 @@
-/* BOOK STUDIO Library Manager — full local archive, safe restore, reference search and batch extraction */
+/* MEMO Library Manager — full local archive, safe restore, reference search and batch extraction */
 (()=>{'use strict';
 const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const say=t=>{const n=$('#bkLibraryStatus');if(n)n.textContent=t; if(typeof status==='function')status(t)};
