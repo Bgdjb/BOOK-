@@ -9,8 +9,8 @@ Updated: 2026-12-08 (after rebrand implementation)
 - Default branch is unchanged; no production deployment or merge is authorized.
 
 ## Verified from repository files
-- Existing Arabic-first PWA shell, Node.js API gateway, FreeLLMAPI/Claude request paths, local IndexedDB vault, local calculator/text/JSON tools.
-- Existing tests: `test/server.test.js` and `test/tools.test.js`.
+- Existing Arabic-first MEMO PWA shell, Node.js API gateway, FreeLLMAPI/Claude request paths, local IndexedDB file vault, local calculator/text/JSON tools, and a new local notes editor with search/export.
+- Existing tests: `test/server.test.js`, `test/tools.test.js`, and `test/memo-rebrand.test.js`; local notes tests are being added.
 - Existing workflows: `.github/workflows/omni-tests.yml`, `pages.yml`, and `quality.yml`.
 - MEMO rebrand applied on the working branch: title, visible UI copy, manifest, package metadata, icon, cache version, server startup label and documentation.
 - PDF/image extraction is not implemented in the current vault flow; those files are stored but not analyzed.
@@ -19,7 +19,7 @@ Updated: 2026-12-08 (after rebrand implementation)
 ## Not yet verified
 - Full browser E2E behavior on Android and desktop.
 - Live provider connectivity; this requires valid server-side credentials.
-- PDF/DOCX extraction, OCR, embeddings, RAG citations, rich document editing, and full canvas design tools.
+- PDF/DOCX extraction, OCR, embeddings, RAG citations, rich document editing, and full canvas design tools remain unverified or not implemented.
 - Arena AI official API availability.
 - Node gateway deployment and production security configuration.
 
