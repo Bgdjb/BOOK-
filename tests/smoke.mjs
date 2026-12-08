@@ -9,7 +9,7 @@ const sw = read('sw.js');
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
-const localAssets = [...html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)].map(m => m[1]).filter(Boolean);
+const localAssets = [...html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)].map(m => m[1].split('?')[0].split('#')[0]).filter(Boolean);
 for (const asset of localAssets) check(fs.existsSync(path.join(root, asset)), 'Missing local asset: ' + asset);
 
 const scripts = [...html.matchAll(/<script src="\.\/([^"]+)"/g)].map(m => m[1]);
