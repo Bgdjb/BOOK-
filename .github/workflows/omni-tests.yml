@@ -27,6 +27,7 @@ jobs:
           node-version: 26
       - run: node --check server.js
       - run: node --check app.js
+      - run: node --check tools.js
       - run: npm test
       - name: Track newest FreeLLMAPI release
         if: github.event_name != 'pull_request'
