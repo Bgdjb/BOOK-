@@ -1,4 +1,4 @@
-# OMNI AI changelog
+# MEMO changelog
 
 ## 0.2.0 — 2026-12-08
 - Reworked the interface into a simpler Arabic-first personal assistant workspace.
@@ -11,6 +11,6 @@
 - Updated the PWA service worker to replace older cached assets after a new deployment.
 
 ## Safety and capability notes
-- OMNI does not silently edit production code or operate external accounts. GitHub writes, external actions, and deployments require a separate authenticated integration and explicit approval.
+- MEMO does not silently edit production code or operate external accounts. GitHub writes, external actions, and deployments require a separate authenticated integration and explicit approval.
 - Large file storage depends on the browser's available device quota. PDF and image extraction are not included in this release.
-- Tracking a new FreeLLMAPI release updates OMNI's release metadata and triggers the Pages deployment; it does not automatically replace a separately installed FreeLLMAPI server binary.
+- Tracking a new FreeLLMAPI release updates MEMO's release metadata and triggers the Pages deployment; it does not automatically replace a separately installed FreeLLMAPI server binary.
