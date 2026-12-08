@@ -9,6 +9,7 @@ on:
     paths:
       - "omni-ai-studio/**"
       - ".github/workflows/omni-tests.yml"
+      - "scripts/**"
   schedule:
     - cron: "17 */6 * * *"
     - cron: "0 5 1 * *"
