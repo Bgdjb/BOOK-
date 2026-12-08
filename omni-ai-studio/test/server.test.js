@@ -13,7 +13,7 @@ test('Claude endpoint separates system prompt from conversation messages',async(
  global.fetch=async(url,options)=>{captured={url,options,body:JSON.parse(options.body)};return new Response(JSON.stringify({content:[{type:'text',text:'ok'}]}),{status:200,headers:{'Content-Type':'application/json'}})};
  const server=await createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{
-  const res=await fetch('http://127.0.0.1:'+server.address().port+'/api/claude',{method:'POST',headers:{Authorization:'Bearer test-token','Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',messages:[{role:'system',content:'system instructions'},{role:'user',content:'hello'}]})});
+  const res=await oldFetch('http://127.0.0.1:'+server.address().port+'/api/claude',{method:'POST',headers:{Authorization:'Bearer test-token','Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',messages:[{role:'system',content:'system instructions'},{role:'user',content:'hello'}]})});
   assert.equal(res.status,200);assert.equal(captured.body.system,'system instructions');assert.deepEqual(captured.body.messages,[{role:'user',content:'hello'}]);assert.equal(captured.options.headers['anthropic-version'],'2023-06-01');
  }finally{await new Promise(r=>server.close(r));global.fetch=oldFetch;if(oldToken!==undefined)process.env.OMNI_ACCESS_TOKEN=oldToken;else delete process.env.OMNI_ACCESS_TOKEN;if(oldKey!==undefined)process.env.ANTHROPIC_API_KEY=oldKey;else delete process.env.ANTHROPIC_API_KEY}
 });
