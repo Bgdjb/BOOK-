@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172638"/><stop offset="1" stop-color="#0c1320"/></linearGradient>
- <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6d5b5"/><stop offset="1" stop-color="#a98558"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24214a"/><stop offset="1" stop-color="#101827"/></linearGradient>
+ <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a99aff"/><stop offset="1" stop-color="#55d8df"/></linearGradient>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<rect x="102" y="72" width="310" height="368" rx="28" fill="#07101a" opacity=".55"/>
-<path d="M126 88h244a28 28 0 0 1 28 28v304H154a28 28 0 0 1-28-28z" fill="url(#cover)" stroke="#f0e4ce" stroke-width="12"/>
-<path d="M160 88v332" stroke="#80694c" stroke-width="9" opacity=".8"/>
-<path d="M184 164h164M184 190h126" stroke="#80694c" stroke-width="8" stroke-linecap="round" opacity=".65"/>
-<text x="274" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="74" font-weight="900" fill="#1c2b35">BOOK</text>
-<text x="274" y="310" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="7" fill="#34434a">GENIUS</text>
-<path d="m274 346 12 24 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4z" fill="#f1d9a8"/>
+<circle cx="256" cy="256" r="194" fill="none" stroke="url(#glow)" stroke-width="10" opacity=".32"/>
+<path d="M105 150c62-20 112-8 151 26v211c-43-31-93-39-151-21z" fill="#f0f2ff" opacity=".96"/>
+<path d="M407 150c-62-20-112-8-151 26v211c43-31 93-39 151-21z" fill="#c8f5f4" opacity=".96"/>
+<path d="M256 176v211" stroke="#7771c9" stroke-width="10" stroke-linecap="round"/>
+<path d="M145 199c37-8 67-2 91 13M145 235c37-8 67-2 91 13M367 199c-37-8-67-2-91 13M367 235c-37-8-67-2-91 13" fill="none" stroke="#48516f" stroke-width="9" stroke-linecap="round"/>
+<path d="M195 122 256 84l61 38" fill="none" stroke="url(#glow)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256" y="457" text-anchor="middle" font-family="Arial,sans-serif" font-size="47" font-weight="900" letter-spacing="8" fill="#f1f3ff">MEMO</text>
 </svg>
