@@ -43,6 +43,7 @@ check(html.includes('visual-identity-engine.js') && html.includes('visual-identi
 check(sw.includes('visual-identity-engine.js') && sw.includes('visual-identity-engine.css') && sw.includes('book-studio-v27'), 'Visual identity engine is not cached in the new PWA version');
 for (const feature of ['bkIdentityModal','bkIdentityNew','bkIdentityDuplicate','bkIdentityUseProject','bkIdentityNavList','bkIdentityEditorList','bkIdentitySectionsList','hiddenNav','hiddenEditor','visualIdentityId']) check(read('visual-identity-engine.js').includes(feature) || read('app.js').includes(feature), 'Visual identity engine feature missing: ' + feature);
 check(read('app.js').includes('book:project-open') && read('app.js').includes('visualIdentityId'), 'Project identity assignment is not persisted');
+check(read('visual-identity-engine.js').includes("const tools=$('.pro-tools .tool-group',editor)") && read('visual-identity-engine.js').includes("const groups=$('.pro-tools .tool-group')"), 'Editor tool collection and reordering must use complete tool-group lists');
 check(sw.includes('platform-suite.js') && sw.includes('platform-suite.css') && sw.includes('AI-TOOLS-BRIEF.md'), 'Platform suite assets and AI brief are not cached');
 for (const feature of ['bkWelcome','aistudio.google.com/app/apikey','bkShareApp','navigator.share','bkStage','bkSubjects','navigator.storage?.estimate','bkExportBrief']) {
   check(read('platform-suite.js').includes(feature), 'Platform suite missing feature: ' + feature);
