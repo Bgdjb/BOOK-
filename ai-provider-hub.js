@@ -32,6 +32,7 @@ function mount(){
  const before=editor.querySelector('#aiMaker')||editor.querySelector('.section-heading');
  (before||editor.firstChild).insertAdjacentElement(before?'afterend':'afterbegin',host);
  const cfg=state();
+ $('#aihPrompt').value=localStorage.getItem('book_ai_hub_prompt_v1')||'';$('#aihPrompt').addEventListener('input',()=>localStorage.setItem('book_ai_hub_prompt_v1',$('#aihPrompt').value));
  $('#aihProvider').value=cfg.provider||'gemini';$('#aihKey').value=cfg.key||'';$('#aihModel').value=cfg.model||providers[cfg.provider||'gemini'].model;$('#aihBase').value=cfg.base||'';
  updateProvider();
  $('#aihProvider').addEventListener('change',()=>{const p=$('#aihProvider').value;$('#aihModel').value=providers[p].model;updateProvider()});
@@ -75,19 +76,20 @@ async function image(c,prompt){
  const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)});
  if(!Array.isArray(pages)||!pages[activePage||0])throw Error('افتح محرر الصفحات أولًا.');
  const p=pages[activePage||0];p.html=(p.html||'')+'<figure class="ai-generated-image"><img src="'+data+'" alt="'+esc(prompt)+'"><figcaption>صورة مولّدة بمساعدة الذكاء الاصطناعي</figcaption></figure>';
- renderPages();return 'تم إدراج الصورة داخل الصفحة الحالية. احفظ الكتاب للاحتفاظ بها.';
+ renderPages();return {message:'تم إدراج الصورة داخل الصفحة الحالية. احفظ الكتاب للاحتفاظ بها.',data,prompt};
 }
 async function run(){
  const mode=$('#aiProviderHub').dataset.mode||'text',prompt=currentText(),c=read();if(mode!=='pdf'&&!prompt){status('اكتب وصفًا أو طلبًا أولًا.');return}
  const btn=$('#aihRun');btn.disabled=true;$('#aihResult').replaceChildren();
  try{
   if(mode==='pdf'){if(typeof renderPages!=='function'||!$('#exportBtn'))throw Error('أداة تصدير PDF غير متاحة.');$('#exportBtn').click();status('تم فتح نافذة التصدير الحالية. اختر «حفظ كملف PDF» من خيارات الطباعة.');return}
-  if(mode==='image'){status('جارٍ طلب الصورة من مزود الصور...');const msg=await image(c,prompt);status(msg);return}
-  status('جارٍ الاتصال بالمزود وإنشاء المحتوى...');const result=await chat(c,prompt);
+  if(mode==='image'){await window.BookTasks?.begin('توليد صورة');status('جارٍ طلب الصورة من مزود الصور...');const result=await image(c,prompt);await window.BookTasks?.complete({kind:'image',title:'صورة مولّدة',data:result.data,prompt:result.prompt});status(result.message);return}
+  await window.BookTasks?.begin('توليد نص');status('جارٍ الاتصال بالمزود وإنشاء المحتوى...');const result=await chat(c,prompt);await window.BookTasks?.complete({kind:'text',title:'نص مولّد',text:result});
   const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=result;box.append(pre);
   const add=document.createElement('button');add.type='button';add.className='btn btn-secondary';add.textContent='إضافة الناتج إلى الصفحة الحالية';add.onclick=()=>addText(result);box.append(add);$('#aihResult').append(box);status('اكتمل توليد النص. راجعه قبل إضافته إلى كتابك.');
- }catch(e){console.error(e);status('تعذر التنفيذ: '+(e.message||'خطأ غير معروف'))}
+ }catch(e){console.error(e);await window.BookTasks?.fail(e.message||'تعذر التنفيذ');status('تعذر التنفيذ: '+(e.message||'خطأ غير معروف'))}
  finally{btn.disabled=false}
 }
+window.addEventListener('book:restore-task',event=>{const r=event.detail;if(!r)return;if(r.kind==='image'&&r.data&&Array.isArray(pages)&&pages[activePage||0]){const p=pages[activePage||0];p.html=(p.html||'')+'<figure class="ai-generated-image"><img src="'+r.data+'" alt="'+esc(r.prompt||'صورة محفوظة')+'"><figcaption>صورة محفوظة من مهمة سابقة</figcaption></figure>';renderPages();status('تمت استعادة الصورة. احفظ الكتاب للاحتفاظ بها.')}else if(r.kind==='text'&&r.text){const box=document.createElement('div'),pre=document.createElement('pre');pre.textContent=r.text;box.append(pre);$('#aihResult')?.append(box);status('تمت استعادة النص المولّد.')}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,750));else setTimeout(mount,750);
 })();
