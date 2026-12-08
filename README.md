@@ -102,3 +102,10 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 - Provider credentials are environment variables on the Node server, never hardcoded in browser files.
 - GitHub Pages serves the PWA only; deploy the Node gateway separately and configure its URL in OMNI Settings for live AI calls.
 - Android and desktop installation use the PWA manifest and service worker. See `omni-ai-studio/README.md` for setup and test instructions.
+
+
+## MEMO Professional Workspace — 2026-12-08
+- Added a Photoshop-inspired object/image workspace with layer selection, ordering, duplicate/delete, image filter presets, opacity, brightness, contrast, saturation, blur, clipping-based crop, blend modes, and corner radius. These are CSS-based editing features, not pixel-level Photoshop tools.
+- Added Word-inspired tools for page search and replace, word/character/paragraph count, editable headers/footers, static page-number labels, heading-based TOC for the current page, footnotes, columns, browser spellcheck, paragraph styles, table styles, and page margins.
+- Added a 1000-family font metadata catalog with search, categories, preview, favorites, and on-demand Google Fonts CSS loading. Font binaries are not bundled; first-time download requires internet, and only a subset of the catalog is marked as Arabic-supporting.
+- Added MEMO-PRODUCT-SPEC.md as a detailed current-state brief and AI review checklist. It explicitly separates current capabilities from limitations and roadmap items.
