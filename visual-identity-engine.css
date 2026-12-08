@@ -1,7 +1,7 @@
 .bk-identity-hidden{display:none!important}
 :root{--ui-font:'Cairo',Tahoma,Arial,sans-serif}
 body{font-family:var(--ui-font)!important}
-.shell{font-size:calc(1rem * var(--ui-scale,100%) / 100)}
+.shell{font-size:calc(1rem * var(--ui-scale,1))}
 [data-density="compact"] .panel,[data-density="compact"] .feature-card{padding:13px}
 [data-density="spacious"] .panel,[data-density="spacious"] .feature-card{padding:27px}
 .bk-identity-open{overflow:hidden}
@@ -43,3 +43,17 @@ body{background:radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--accent
 .btn-quiet{border-color:var(--line)!important;color:var(--text)!important}
 .brand-mark{background:var(--accent)!important;color:var(--bg)!important}
 .eyebrow,.counter,.text-btn{color:var(--accent)!important}
+
+/* Complete theme application across legacy and modern editor controls */
+body{background:var(--bg)!important;color:var(--text)!important;font-size:var(--ui-font-size,16px)}
+.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;border-color:var(--line)!important}
+.hero{background:linear-gradient(115deg,var(--panel2),color-mix(in srgb,var(--accent) 14%,var(--panel)) 65%,var(--panel))!important;border-color:var(--line)!important}
+.tabs{background:color-mix(in srgb,var(--panel) 78%,transparent)!important;border-color:var(--line)!important}
+.tab{color:var(--muted)!important}.tab.active{color:var(--accent)!important;border-color:var(--accent)!important}
+.feature-card,.panel,.editor-layout,.format-toolbar,.upload-zone,.ai-maker,.ai-provider-hub,.bk-office-ribbon,.bk-command-dialog{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important}
+.title-input,select,textarea,.notes,.format-toolbar button,.mini-btn,.tool-group{background:var(--panel2)!important;border-color:var(--line)!important;color:var(--text)!important}
+.btn-primary,.ai-primary{background:var(--accent)!important;color:var(--bg)!important}
+.btn-secondary,.btn-quiet{border-color:var(--line)!important}
+.brand-mark{background:var(--accent)!important;color:var(--bg)!important}
+.eyebrow,.counter,.text-btn,.ai-maker h3{color:var(--accent)!important}
+.bk-identity-dialog,.bk-identity-section,.bk-identity-sidebar{background:var(--panel)!important;color:var(--text)!important}
