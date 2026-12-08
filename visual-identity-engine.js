@@ -22,6 +22,7 @@
     Object.entries({bg:'--bg',panel:'--panel',panel2:'--panel2',text:'--text',muted:'--muted',accent:'--accent',accent2:'--accent2',line:'--line'}).forEach(([k,v])=>{if(c[k])root.style.setProperty(v,c[k])});
     root.style.setProperty('--radius',(Number.isFinite(Number(p.radius))?Number(p.radius):18)+'px');
     root.style.setProperty('--ui-font-size',String(16*(Number(p.scale)||100)/100)+'px');
+    root.style.setProperty('--ui-scale',String((Number(p.scale)||100)/100));
     root.style.setProperty('--ui-font',p.font||'Cairo');
     root.dataset.density=p.density||'comfortable';
     root.dataset.identity=p.id;
@@ -33,7 +34,7 @@
       const selectors={'editor-toolbar':'.editor-toolbar','format-toolbar':'.format-toolbar','pro-tools':'.pro-tools','pro-hint':'.pro-hint','editor-layout':'.editor-layout','saveMessage':'#saveMessage'};
       (p.editor||[]).forEach(key=>{const el=$(selectors[key],editor);if(el)editor.append(el)});
       Object.entries(selectors).forEach(([key,sel])=>{const el=$(sel,editor);if(el)el.classList.toggle('bk-identity-hidden',(p.hiddenEditor||[]).includes(key))});
-      const tools=$('.pro-tools .tool-group',editor), toolOrder=p.tools||[];
+      const tools=$$('.pro-tools .tool-group',editor), toolOrder=p.tools||[];
       tools.forEach((el,i)=>{if(!el.dataset.identityTool)el.dataset.identityTool=String(i)});
       toolOrder.forEach(id=>{const el=tools.find(x=>x.dataset.identityTool===String(id));if(el)el.parentElement.append(el)});
       tools.forEach(el=>el.classList.toggle('bk-identity-hidden',(p.hiddenTools||[]).includes(el.dataset.identityTool)));
@@ -82,7 +83,7 @@
     $$('[data-color]',m).forEach(x=>x.value=p.colors[x.dataset.color]||'#888888');
     $('#bkIdentityDensity',m).value=p.density||'comfortable';$('#bkIdentityScale',m).value=p.scale||100;$('#bkIdentityRadius',m).value=p.radius??18;$('#bkIdentityFont',m).value=p.font||'Cairo';$('#bkIdentitySidebar',m).value=p.sidebar||'right';
     const nav=p.nav||NAV.map(x=>x[0]);reorderList($('#bkIdentityNavList',m),nav,id=>NAV.find(x=>x[0]===id)?.[1]||id,p.hiddenNav||(p.hiddenNav=[]),()=>{p.nav=nav;persist();apply()});
-    const groups=$('.pro-tools .tool-group');groups.forEach((el,i)=>{if(!el.dataset.identityTool)el.dataset.identityTool=String(i)});const toolOrder=groups.map(el=>el.dataset.identityTool);if(!p.tools||p.tools.length!==groups.length)p.tools=toolOrder.slice();
+    const groups=$$('.pro-tools .tool-group');groups.forEach((el,i)=>{if(!el.dataset.identityTool)el.dataset.identityTool=String(i)});const toolOrder=groups.map(el=>el.dataset.identityTool);if(!p.tools||p.tools.length!==groups.length)p.tools=toolOrder.slice();
     const hiddenTools=p.hiddenTools||(p.hiddenTools=[]);reorderList($('#bkIdentityEditorList',m),p.tools,id=>{const el=groups.find(x=>x.dataset.identityTool===String(id));return el?.querySelector('label')?.textContent?.trim().slice(0,35)||('مجموعة أدوات '+(Number(id)+1))},hiddenTools,()=>{persist();apply()});
     const sectionOrder=p.editor||SECTIONS.map(x=>x[0]);reorderList($('#bkIdentitySectionsList',m),sectionOrder,id=>SECTIONS.find(x=>x[0]===id)?.[1]||id,p.hiddenEditor||(p.hiddenEditor=[]),()=>{p.editor=sectionOrder;persist();apply()});
     $('#bkIdentityActiveName',m).textContent='الهوية النشطة: '+p.name;
