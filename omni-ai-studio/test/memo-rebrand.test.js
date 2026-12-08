@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildPlan, applyPlan } from '../../scripts/memo-rebrand.mjs';
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'memo-rebrand-'));
@@ -14,7 +13,8 @@ function fixture() {
   fs.writeFileSync(path.join(root, 'icon.svg'), '<svg>old</svg>');
   return root;
 }
-test('rebrand preview plans changes without writing files', () => {
+test('rebrand preview plans changes without writing files', async () => {
+  const { buildPlan, applyPlan } = await import('../../scripts/memo-rebrand.mjs');
   const root = fixture();
   try {
     const before = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -23,7 +23,8 @@ test('rebrand preview plans changes without writing files', () => {
     assert.equal(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), before);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
-test('rebrand apply updates branding and is idempotent', () => {
+test('rebrand apply updates branding and is idempotent', async () => {
+  const { buildPlan, applyPlan } = await import('../../scripts/memo-rebrand.mjs');
   const root = fixture();
   try {
     const plan = buildPlan(root);
