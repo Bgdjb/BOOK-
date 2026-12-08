@@ -43,7 +43,7 @@ check(html.includes('visual-identity-engine.js') && html.includes('visual-identi
 check(sw.includes('visual-identity-engine.js') && sw.includes('visual-identity-engine.css') && sw.includes('book-studio-v28'), 'Visual identity engine is not cached in the new PWA version');
 for (const feature of ['bkIdentityModal','bkIdentityNew','bkIdentityDuplicate','bkIdentityUseProject','bkIdentityNavList','bkIdentityEditorList','bkIdentitySectionsList','hiddenNav','hiddenEditor','visualIdentityId']) check(read('visual-identity-engine.js').includes(feature) || read('app.js').includes(feature), 'Visual identity engine feature missing: ' + feature);
 check(read('app.js').includes('book:project-open') && read('app.js').includes('visualIdentityId'), 'Project identity assignment is not persisted');
-check(read('visual-identity-engine.js').includes("const tools=$('.pro-tools .tool-group',editor)") && read('visual-identity-engine.js').includes("const groups=$('.pro-tools .tool-group')"), 'Editor tool collection and reordering must use complete tool-group lists');
+check(read('visual-identity-engine.js').includes("const tools=$$('.pro-tools .tool-group',editor)") && read('visual-identity-engine.js').includes("const groups=$$('.pro-tools .tool-group')"), 'Editor tool collection and reordering must use complete tool-group lists');
 check(sw.includes('platform-suite.js') && sw.includes('platform-suite.css') && sw.includes('AI-TOOLS-BRIEF.md'), 'Platform suite assets and AI brief are not cached');
 for (const feature of ['bkWelcome','aistudio.google.com/app/apikey','bkShareApp','navigator.share','bkStage','bkSubjects','navigator.storage?.estimate','bkExportBrief']) {
   check(read('platform-suite.js').includes(feature), 'Platform suite missing feature: ' + feature);
@@ -98,7 +98,6 @@ check(sw.includes('book-studio-v28'), 'Service worker cache version was not bump
 check(read('app.js').includes("new Event('book-studio-ready')"), 'App-ready event for draft recovery is missing');
 for (const feature of ['saveDraft','restoreDraft','DRAFT_KEY','visibilitychange']) check(read('draft-recovery.js').includes(feature), 'Automatic draft recovery missing feature: ' + feature);
 
-
 check(read('visual-identity-engine.js').includes('data-close') && read('visual-identity-engine.js').includes('const groups=$(\'.pro-tools .tool-group\')'), 'Visual identity modal close or group selection is broken');
 check(read('draft-recovery.js').includes('await del(\'settings\',DRAFT_KEY)') && !read('draft-recovery.js').includes('window.confirm'), 'Draft recovery must be quiet and clear restored drafts');
 check(read('app.js').includes('Number.isNaN(Number(id))?id:Number(id)'), 'IndexedDB delete must support string draft keys');
@@ -111,3 +110,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('BOOK STUDIO smoke checks passed: ' + localAssets.length + ' local assets, ' + scripts.length + ' JavaScript files, feature wiring, and PWA cache.');
+
+
