@@ -40,7 +40,24 @@ const ui=`
 const DRAFT_KEY='book_ai_maker_draft_v1';
 function saveMakerDraft(){try{const ids=['aiTitle','aiSubject','aiGrade','aiPages','aiStyle','aiLanguage','aiPrompt','aiExtraSources','aiSourceUrls','aiUseWeb','aiUseRefs'];const v={};ids.forEach(id=>{const e=$('#'+id);if(e)v[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(DRAFT_KEY,JSON.stringify(v))}catch{}}
 function restoreMakerDraft(){try{const v=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');Object.entries(v).forEach(([id,value])=>{const e=$('#'+id);if(e){if(e.type==='checkbox')e.checked=!!value;else e.value=value}})}catch{}}
-function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');heading.insertAdjacentHTML('afterend',ui);restoreMakerDraft();$('#aiMaker').addEventListener('input',saveMakerDraft);$('#aiMaker').addEventListener('change',saveMakerDraft);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;$('#aiSelectAllSources').onclick=()=>setSourceChecks(true);$('#aiClearSources').onclick=()=>setSourceChecks(false);$('#aiRefreshSources').onclick=renderSourcePicker;renderSourcePicker();setupDictation();}
+function mountQuickMemo(){
+  const studio=$('#view-studio'),anchor=studio?.querySelector('.section-heading');
+  if(!studio||!anchor||$('#bkQuickMemo'))return;
+  anchor.insertAdjacentHTML('afterend',`<section class="panel bk-quick-memo" id="bkQuickMemo"><div class="panel-head"><h3>✍️ أنشئ مذكرة بالكتابة فقط</h3><span class="counter">وصف واحد يكفي</span></div><p class="ai-note">اكتب ما تريد أن تحتويه المذكرة، وسيحوّله BOOK إلى صفحات منظمة قابلة للتعديل والحفظ والتصدير.</p><textarea id="bkQuickMemoPrompt" class="notes" rows="5" placeholder="مثال: اعمل مذكرة كيمياء للصف الثالث الثانوي عن الاتزان الكيميائي، اشرح من الصفر بالعامية المصرية، مع أمثلة محلولة ورسومات وصفحات مراجعة وأسئلة بإجاباتها..."></textarea><div class="bk-quick-memo-actions"><button id="bkQuickMemoGenerate" class="btn btn-primary" type="button">أنشئ المذكرة من الوصف ✦</button><small>يتطلب مفتاح Gemini API شخصياً واتصال إنترنت. لا تضع المفتاح في GitHub.</small></div></section>`);
+  $('#bkQuickMemoGenerate').onclick=()=>{
+    const prompt=$('#bkQuickMemoPrompt').value.trim();
+    if(!prompt){progress('اكتب وصف المذكرة أولاً.');$('#bkQuickMemoPrompt').focus();return}
+    $('#aiPrompt').value=prompt;
+    if(!$('#aiTitle').value.trim())$('#aiTitle').value='مذكرة تعليمية';
+    saveMakerDraft();
+    if(typeof showView==='function')showView('editor');
+    $('#aiMaker')?.scrollIntoView({behavior:'smooth',block:'start'});
+    const key=$('#aiKey')?.value.trim()||sessionStorage.getItem('book_gemini_key');
+    if(!key){progress('احفظ مفتاح Gemini مرة واحدة من إعدادات صانع المذكرات، ثم اضغط إنشاء مرة أخرى.');$('#aiKey')?.focus();return}
+    generate();
+  };
+}
+function mount(){const editor=$('#view-editor');if(!editor||$('#aiMaker'))return;const heading=editor.querySelector('.section-heading');if(!heading)return;heading.insertAdjacentHTML('afterend',ui);restoreMakerDraft();mountQuickMemo();$('#aiMaker').addEventListener('input',saveMakerDraft);$('#aiMaker').addEventListener('change',saveMakerDraft);$('#aiKey').value=sessionStorage.getItem('book_gemini_key')||'';$('#aiKeyToggle').onclick=()=>$('#aiKey').type=$('#aiKey').type==='password'?'text':'password';$('#aiSaveKey').onclick=()=>{const k=$('#aiKey').value.trim();if(!k){alert('أدخل مفتاح Gemini أولاً');return}sessionStorage.setItem('book_gemini_key',k);progress('تم حفظ المفتاح في الجلسة الحالية فقط.');};$('#aiGenerate').onclick=generate;$('#aiSelectAllSources').onclick=()=>setSourceChecks(true);$('#aiClearSources').onclick=()=>setSourceChecks(false);$('#aiRefreshSources').onclick=renderSourcePicker;renderSourcePicker();setupDictation();}
 async function renderSourcePicker(){
  const host=$('#aiSourceList');if(!host||typeof all!=='function')return;if(typeof db==='undefined'){setTimeout(renderSourcePicker,700);return}
  try{
@@ -155,7 +172,7 @@ async function generate(){
   const referencesPage=uniqueSources.length?{html:'<h1>المصادر والمراجع</h1><p>روابط الاستشهاد التي أعادها البحث لهذه المسودة:</p><ol>'+uniqueSources.map(s=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a></li>').join('')+'</ol>',design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}}:null;
   pages=[{html:'<h1>'+esc(result.title||$('#aiTitle').value||'مذكرة تعليمية')+'</h1><p>مذكرة تعليمية تم إنشاؤها بمساعدة الذكاء الاصطناعي.</p><p>المادة: '+esc($('#aiSubject').value)+' — الصف: '+esc($('#aiGrade').value)+'</p><h2>رحلة التعلّم</h2><p>ابدأ بالشرح، ثم طبّق ما تعلمته في التدريبات والمراجعة.</p>',design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}},...result.pages.map(p=>({html:pageHtml(p),design:{frame:'simple',frameColor:'#315b59',pageSize:'a4'}})),...(referencesPage?[referencesPage]:[])];
   activePage=0;$('#bookTitle').value=result.title||$('#aiTitle').value||'مذكرة تعليمية';$('#pageStyle').value=$('#aiStyle').value==='minimal'?'clean':$('#aiStyle').value==='academic'?'study':'modern';
-  delete $('#saveBookBtn').dataset.id;renderPages();await window.BookTasks?.complete({kind:'memo',title:result.title||$('#aiTitle').value||'مذكرة تعليمية',subject:$('#aiSubject').value,grade:$('#aiGrade').value,style:$('#aiStyle').value,pages:result.pages});progress('اكتملت المسودة: '+pages.length+' صفحات. '+(uniqueSources.length?'أُضيفت '+uniqueSources.length+' مصادر موثقة. ':'')+'راجع المعلومات ثم اضغط «حفظ» أو «تصدير PDF».');document.querySelector('.editor-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});
+  delete $('#saveBookBtn').dataset.id;window.__bookPendingIdentity=window.BookIdentityEngine?.getActiveId?.()||null;renderPages();if(typeof saveBook==='function')await saveBook();await del('settings','book-studio-editor-draft');await window.BookTasks?.complete({kind:'memo',title:result.title||$('#aiTitle').value||'مذكرة تعليمية',subject:$('#aiSubject').value,grade:$('#aiGrade').value,style:$('#aiStyle').value,pages:result.pages});progress('اكتملت المذكرة وحُفظت تلقائياً في مشاريعك: '+pages.length+' صفحات. '+(uniqueSources.length?'أُضيفت '+uniqueSources.length+' مصادر موثقة. ':'')+'يمكنك تعديلها أو تصديرها PDF.');document.querySelector('.editor-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){console.error(e);await window.BookTasks?.fail(e.message||'تعذر إنشاء المذكرة');progress('لم يكتمل الإنشاء: '+(e.message||'خطأ غير معروف')+'. تأكد من المفتاح والإنترنت وحاول مجدداً.');}
  finally{btn.disabled=false}
 }
