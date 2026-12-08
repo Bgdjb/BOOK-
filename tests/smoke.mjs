@@ -24,7 +24,7 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v29"), 'Service worker cache version was not bumped');
+check(sw.includes("memo-studio-v30"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('ai-studio.js').includes('loadVisualStyleProfile') && read('ai-studio.js').includes('visualProfile.coverIdeas'), 'Visual learning profile is not connected to automatic book generation');
 check(read('index.html').includes('device-companion.js') && read('sw.js').includes('device-companion.css'), 'Device companion assets are not registered');
@@ -43,7 +43,7 @@ check(read('ai-provider-hub.js').includes("base+'/chat/completions'") && read('a
 check(read('ai-provider-hub.js').includes('http://localhost:20128/v1') && read('ai-provider-hub.js').includes('aihOmniHelp'), 'OmniRoute local setup guidance is missing');
 check(html.includes('platform-suite.js') && html.includes('platform-suite.css'), 'Platform onboarding/personalization assets are not linked');
 check(html.includes('visual-identity-engine.js') && html.includes('visual-identity-engine.css'), 'Visual identity engine assets are not linked');
-check(sw.includes('visual-identity-engine.js') && sw.includes('visual-identity-engine.css') && sw.includes('book-studio-v29'), 'Visual identity engine is not cached in the new PWA version');
+check(sw.includes('visual-identity-engine.js') && sw.includes('visual-identity-engine.css') && sw.includes('memo-studio-v30'), 'Visual identity engine is not cached in the new PWA version');
 for (const feature of ['bkIdentityModal','bkIdentityNew','bkIdentityDuplicate','bkIdentityUseProject','bkIdentityNavList','bkIdentityEditorList','bkIdentitySectionsList','hiddenNav','hiddenEditor','visualIdentityId']) check(read('visual-identity-engine.js').includes(feature) || read('app.js').includes(feature), 'Visual identity engine feature missing: ' + feature);
 check(read('app.js').includes('book:project-open') && read('app.js').includes('visualIdentityId'), 'Project identity assignment is not persisted');
 check(read('visual-identity-engine.js').includes("const tools=$$('.pro-tools .tool-group',editor)") && read('visual-identity-engine.js').includes("const groups=$$('.pro-tools .tool-group')"), 'Editor tool collection and reordering must use complete tool-group lists');
@@ -56,13 +56,13 @@ check(read('AI-TOOLS-BRIEF.md').includes('اتجاهات التوسع') && read(
 
 check(html.includes('project-version-vault.js') && html.includes('project-version-vault.css'), 'Project version vault assets are not linked');
 check(sw.includes('project-version-vault.js') && sw.includes('project-version-vault.css'), 'Project version vault assets are not cached');
-check(sw.includes('book-studio-v29'), 'Service worker cache was not bumped for project version vault');
+check(sw.includes('memo-studio-v30'), 'Service worker cache was not bumped for project version vault');
 for (const feature of ['saveVersion','restore','compare','MAX_VERSIONS','cleanHtml']) check(read('project-version-vault.js').includes(feature), 'Project version vault missing feature: ' + feature);
 
 
 check(html.includes('academy-workspace.js') && html.includes('academy-workspace.css'), 'Academy/workspace assets are not linked');
 check(sw.includes('academy-workspace.js') && sw.includes('academy-workspace.css'), 'Academy/workspace assets are not cached');
-check(sw.includes('book-studio-v29'), 'Service worker cache version was not bumped for academy/workspace');
+check(sw.includes('memo-studio-v30'), 'Service worker cache version was not bumped for academy/workspace');
 for (const feature of ['BOOK ACADEMY','backupObject','exportBackup','importBackup','refreshStorage','requestPersistence','showSaveFilePicker','Google Drive']) check(read('academy-workspace.js').includes(feature), 'Academy/storage feature missing: ' + feature);
 check(read('academy-workspace.css').includes('.academy-grid') && read('academy-workspace.css').includes('@media(min-width:1100px)'), 'Responsive academy and desktop layout missing');
 
@@ -82,7 +82,7 @@ check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'Tool co
 
 check(html.includes('book-publishing.js') && html.includes('book-publishing.css'), 'Publishing tools are not linked');
 check(sw.includes('book-publishing.js') && sw.includes('book-publishing.css'), 'Publishing tools are not cached');
-check(sw.includes('book-studio-v29'), 'Publishing release did not bump the service-worker cache');
+check(sw.includes('memo-studio-v30'), 'Publishing release did not bump the service-worker cache');
 for (const feature of ['exportDocx','exportEpub','restoreRecovery','markdownToHtml','saveRecovery']) check(read('book-publishing.js').includes(feature), 'Publishing/recovery feature missing: ' + feature);
 
 check(html.includes('book-library-manager.js') && html.includes('book-library-manager.css'), 'Library manager assets are not linked');
@@ -97,7 +97,12 @@ for (const feature of ['بحث عميق في المراجع','ابدأ كتاب�
 check(read('command-center.css').includes('.bk-command-dialog') && read('command-center.css').includes('@media(max-width:620px)'), 'Command center responsive styling missing');
 check(html.includes('draft-recovery.js') && html.includes('draft-recovery.css'), 'Automatic draft recovery assets are not linked');
 check(sw.includes('draft-recovery.js') && sw.includes('draft-recovery.css'), 'Automatic draft recovery assets are not cached');
-check(sw.includes('book-studio-v29'), 'Service worker cache version was not bumped for draft recovery');
+check(sw.includes('memo-studio-v30'), 'Service worker cache version was not bumped for MEMO branding');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+check(manifest.name.startsWith('MEMO') && manifest.short_name === 'MEMO', 'PWA install name is not MEMO');
+check(html.includes('<title>MEMO — مساحة تعلمك وإبداعك</title>'), 'Browser title is not MEMO');
+check(html.includes('<span class="brand-mark">M</span>'), 'Visible app mark is not MEMO');
+check(read('icon.svg').includes('MEMO'), 'App icon artwork is not branded MEMO');
 check(read('app.js').includes("new Event('book-studio-ready')"), 'App-ready event for draft recovery is missing');
 for (const feature of ['saveDraft','restoreDraft','DRAFT_KEY','visibilitychange']) check(read('draft-recovery.js').includes(feature), 'Automatic draft recovery missing feature: ' + feature);
 
@@ -108,10 +113,10 @@ check(read('ai-studio.js').includes('bkQuickMemoPrompt') && read('ai-studio.js')
 check(read('ai-studio.js').includes('await saveBook()') && read('ai-studio.js').includes('حُفظت تلقائياً'), 'Generated memo must be saved automatically');
 
 if (failures.length) {
-  console.error('BOOK STUDIO smoke checks failed:');
+  console.error('MEMO smoke checks failed:');
   for (const failure of failures) console.error(' - ' + failure);
   process.exit(1);
 }
-console.log('BOOK STUDIO smoke checks passed: ' + localAssets.length + ' local assets, ' + scripts.length + ' JavaScript files, feature wiring, and PWA cache.');
+console.log('MEMO smoke checks passed: ' + localAssets.length + ' local assets, ' + scripts.length + ' JavaScript files, feature wiring, and PWA cache.');
 
 
