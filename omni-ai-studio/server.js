@@ -4,6 +4,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {URL}=require('node:url');
 const ROOT=__dirname;
+function loadEnvFile(){const file=path.join(ROOT,'.env');if(!fs.existsSync(file))return;for(const line of fs.readFileSync(file,'utf8').split(/\\r?\\n/)){const row=line.trim();if(!row||row.startsWith('#'))continue;const at=row.indexOf('=');if(at<1)continue;const key=row.slice(0,at).trim();let value=row.slice(at+1).trim();if((value.startsWith('"')&&value.endsWith('"'))||(value.startsWith("'")&&value.endsWith("'")))value=value.slice(1,-1);if(!process.env[key])process.env[key]=value}}
+loadEnvFile();
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 const buckets=new Map();
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))}
