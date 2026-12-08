@@ -1,6 +1,6 @@
 # MEMO Project Status
 
-Updated: 2026-12-08
+Updated: 2026-12-08 (after rebrand implementation)
 
 ## Repository state
 - Repository: `Bgdjb/BOOK-`
@@ -12,9 +12,9 @@ Updated: 2026-12-08
 - Existing Arabic-first PWA shell, Node.js API gateway, FreeLLMAPI/Claude request paths, local IndexedDB vault, local calculator/text/JSON tools.
 - Existing tests: `test/server.test.js` and `test/tools.test.js`.
 - Existing workflows: `.github/workflows/omni-tests.yml`, `pages.yml`, and `quality.yml`.
-- Current UI branding is OMNI, not MEMO.
+- MEMO rebrand applied on the working branch: title, visible UI copy, manifest, package metadata, icon, cache version, server startup label and documentation.
 - PDF/image extraction is not implemented in the current vault flow; those files are stored but not analyzed.
-- No `scripts/memo-rebrand.mjs` existed at the start of this work.
+- Added `scripts/memo-rebrand.mjs`; preview and apply behavior are covered by tests.
 
 ## Not yet verified
 - Full browser E2E behavior on Android and desktop.
@@ -24,5 +24,5 @@ Updated: 2026-12-08
 - Node gateway deployment and production security configuration.
 
 ## Change control
-- Rebrand script defaults to preview mode. Do not pass `--apply` until its proposed changes have been reviewed and approved.
+- Rebrand script defaults to preview mode; the reviewed branding plan was applied on `memo-rebrand` only.
 - Do not merge or deploy without explicit user approval.
