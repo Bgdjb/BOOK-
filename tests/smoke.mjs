@@ -140,3 +140,5 @@ console.log('MEMO smoke checks passed: ' + localAssets.length + ' local assets, 
 for (const asset of ['memo-creative-suite.js','memo-creative-suite.css']) { check(html.includes(asset), 'MEMO creative suite asset is not linked: '+asset); check(sw.includes(asset), 'MEMO creative suite asset is not cached: '+asset); }
 for (const feature of ['أدوات المستندات والتنسيق','أدوات الصور والعناصر والتأثيرات','كتاب التعليمات','insertHorizontalRule','insertUnorderedList','memo-inserted-table','brightness(','saturate(','boxShadow','canvasBg','customBorder']) check(read('memo-creative-suite.js').includes(feature), 'Creative suite feature missing: '+feature);
 check(sw.includes('memo-v38'), 'Service worker cache version was not bumped for creative suite');
+
+check(!read('book-design-studio.js').includes('BOOK GENIUS'), 'Old BOOK GENIUS label remains in generated cover branding');
