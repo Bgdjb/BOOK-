@@ -1,0 +1,4 @@
+/* BOOK STUDIO — autosave/recovery feedback */
+#saveMessage{min-height:24px;padding:7px 10px;border-right:3px solid var(--accent);border-radius:7px;background:color-mix(in srgb,var(--accent) 7%,transparent);line-height:1.8}
+#editablePage:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#editablePage{scroll-behavior:auto}}
