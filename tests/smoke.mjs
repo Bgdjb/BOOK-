@@ -24,13 +24,19 @@ for (const asset of ['ai-multi-source.css', 'page-manager.js', 'page-manager.css
   check(html.includes(asset), 'Asset is not linked in index.html: ' + asset);
   check(sw.includes(asset), 'Asset is not cached by service worker: ' + asset);
 }
-check(sw.includes("book-studio-v18"), 'Service worker cache version was not bumped');
+check(sw.includes("book-studio-v19"), 'Service worker cache version was not bumped');
 check(read('ai-studio.js').includes('google_search'), 'Google Search grounding option missing');
 check(read('studio-health.js').includes('IndexedDB'), 'Runtime storage diagnostic missing');
 check(html.includes('ai-provider-hub.js') && html.includes('ai-provider-hub.css'), 'AI provider hub is not wired into the app');
 check(sw.includes('ai-provider-hub.js') && sw.includes('ai-provider-hub.css'), 'AI provider hub is not cached');
 for (const id of ['gemini','openrouter','pollinations','chat/completions','generativelanguage.googleapis.com','aihRun']) check(read('ai-provider-hub.js').includes(id), 'AI provider hub missing feature: ' + id);
 check(read('ai-provider-hub.js').includes("$('#exportBtn').click()"), 'AI hub PDF flow does not use the existing export pipeline');
+
+
+check(html.includes('project-version-vault.js') && html.includes('project-version-vault.css'), 'Project version vault assets are not linked');
+check(sw.includes('project-version-vault.js') && sw.includes('project-version-vault.css'), 'Project version vault assets are not cached');
+check(sw.includes('book-studio-v19'), 'Service worker cache was not bumped for project version vault');
+for (const feature of ['saveVersion','restore','compare','MAX_VERSIONS','cleanHtml']) check(read('project-version-vault.js').includes(feature), 'Project version vault missing feature: ' + feature);
 
 if (failures.length) {
   console.error('BOOK STUDIO smoke checks failed:');
@@ -54,7 +60,7 @@ check(read('book-100-studio.js').includes('registeredToolCount!==110'), 'Tool co
 
 check(html.includes('book-publishing.js') && html.includes('book-publishing.css'), 'Publishing tools are not linked');
 check(sw.includes('book-publishing.js') && sw.includes('book-publishing.css'), 'Publishing tools are not cached');
-check(sw.includes('book-studio-v17'), 'Publishing release did not bump the service-worker cache');
+check(sw.includes('book-studio-v19'), 'Publishing release did not bump the service-worker cache');
 for (const feature of ['exportDocx','exportEpub','restoreRecovery','markdownToHtml','saveRecovery']) check(read('book-publishing.js').includes(feature), 'Publishing/recovery feature missing: ' + feature);
 
 check(html.includes('book-library-manager.js') && html.includes('book-library-manager.css'), 'Library manager assets are not linked');
