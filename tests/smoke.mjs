@@ -189,6 +189,6 @@ for (const feature of ['selectedIndices=new Set()', 'dragSelection', 'data-act="
 check(sw.includes('memo-v49'), 'Multi-select cache version was not bumped');
 
 const designStudioArrange = read('memo-design-studio.js');
-for (const feature of ['distribute-h','distribute-v',"a==='align-left'",'function bounds(o)',"e.key==='ArrowLeft'",'e.shiftKey?10:1']) check(designStudioArrange.includes(feature), 'Design studio missing arrangement feature: ' + feature);
+for (const feature of ['distribute-h','distribute-v',"a==='align-left'",'const bounds=o=>',"e.key==='ArrowLeft'",'e.shiftKey?10:1']) check(designStudioArrange.includes(feature), 'Design studio missing arrangement feature: ' + feature);
 check(designStudioArrange.includes('selectedIndices.size?[...selectedIndices]:[selected]'), 'Arrangement tools do not support multi-selection');
 check(sw.includes('memo-v50'), 'Arrangement cache version was not bumped');
