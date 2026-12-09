@@ -259,3 +259,13 @@ These additions remain browser-based. They do not add PSD/AI compatibility, vect
 - Group membership is stored with the project because it is part of each object's data.
 
 This is a foundational grouping implementation, not yet a full nested group hierarchy or independent group transform system. Group-aware selection from a single click, nested groups, multi-object resize/rotate, and distribute tools remain future work.
+
+
+## 18. Arrangement tools — December 9, 2026
+
+- Align selected objects to the collective left, center, or right edge/axis.
+- Distribute three or more selected objects evenly across horizontal or vertical space while preserving the first and last positions.
+- Arrow keys nudge selected objects by one canvas unit; Shift+Arrow nudges by ten. Locked items block a nudge operation to avoid partial moves.
+- Arrangement actions are undoable and work on multi-selection.
+
+Limitations: distribution currently uses each object's rectangular width/height estimate, not rotated visual bounds; there is no smart snapping, guides-based alignment, or nested group transformation yet.
