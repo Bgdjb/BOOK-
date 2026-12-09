@@ -116,3 +116,10 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 - Added local photo-to-sketch conversion, JSON project save/open via IndexedDB, PNG export, basic SVG export, frame snapshots and simple motion preview.
 - Added Arabic/English workspace language toggle with RTL/LTR direction and translated primary shell labels.
 - Core drawing/editing runs locally after the PWA shell is cached. AI features still require a connection. SVG export currently excludes raster images; animation export is not implemented.
+
+
+### Professional graphic design catalog
+- Added a searchable Arabic/English catalog of design capabilities across vector, raster/photo, typography, color, layout, motion, AI, export, and pro workflow categories.
+- Every catalog item is labeled **Available now** or **Roadmap** to distinguish working functionality from future scope.
+- Added PWA installation guidance for Android and desktop, plus drawing grid, zoom, and transparent eraser improvements.
+- MEMO remains an installable PWA, not a native APK or standalone desktop installer. Core cached tools can work offline; AI and external services need internet.
