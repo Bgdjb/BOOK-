@@ -123,3 +123,8 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 - Every catalog item is labeled **Available now** or **Roadmap** to distinguish working functionality from future scope.
 - Added PWA installation guidance for Android and desktop, plus drawing grid, zoom, and transparent eraser improvements.
 - MEMO remains an installable PWA, not a native APK or standalone desktop installer. Core cached tools can work offline; AI and external services need internet.
+
+
+### Layer editing increment
+- Added per-layer visibility and locking controls, object opacity, solid/linear gradient fills, and selected-object alignment to the canvas.
+- Layer visibility/lock settings are stored with project data. Advanced masks, multi-selection transforms, and PSD compatibility remain future work.
