@@ -183,3 +183,7 @@ const designStudio = read('memo-design-studio.js');
 for (const feature of ['backgroundColor','transparentBackground','mdsArtboardName','mdsBackground','mdsTransparent','mdsJpgQuality','image/jpeg','safeName','Rename layer']) check(designStudio.includes(feature), 'Design studio missing feature: ' + feature);
 check(designStudio.includes("version:2,width:canvas.width,height:canvas.height,artboardName"), 'Design project export does not persist artboard settings');
 check(sw.includes('memo-v48'), 'Design studio cache version was not bumped');
+
+const designStudioMulti = read('memo-design-studio.js');
+for (const feature of ['selectedIndices=new Set()', 'dragSelection', 'data-act="group"', 'data-act="ungroup"', "a==='group'", "a==='ungroup'", "dragMode==='multi'"]) check(designStudioMulti.includes(feature), 'Design studio missing multi-selection feature: ' + feature);
+check(sw.includes('memo-v49'), 'Multi-select cache version was not bumped');
