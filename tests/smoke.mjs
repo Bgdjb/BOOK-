@@ -153,4 +153,4 @@ check(sw.includes('memo-v39'), 'Service worker cache version was not bumped for 
 
 check(html.includes('memo-design-studio.js') && html.includes('memo-design-studio.css'), 'MEMO Design Studio assets are not linked');
 check(sw.includes('memo-design-studio.js') && sw.includes('memo-design-studio.css') && sw.includes('memo-v40'), 'MEMO Design Studio is not cached offline in the new shell');
-for (const feature of ['makeSketch','mdsCanvas','mdsAddFrame','mdsPlay','data-act','download(blob','indexedDB.open','Export SVG']) check(read('memo-design-studio.js').includes(feature), 'MEMO Design Studio missing capability: '+feature);
+for (const feature of ['makeSketch','mdsCanvas','mdsAddFrame','mdsPlay','data-act','download(blob','indexedDB.open','svg:']) check(read('memo-design-studio.js').includes(feature), 'MEMO Design Studio missing capability: '+feature);
