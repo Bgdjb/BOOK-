@@ -214,3 +214,10 @@ Current limitations that must remain explicit:
 - The 1000-font catalog remains a family catalogue with on-demand web font loading, not 1000 bundled offline font files.
 
 Manual QA still required on real Android and desktop browsers: pen/eraser touch, pointer dragging, image upload, sketch conversion, large image storage quota, project restore, PNG/SVG export, frame playback, language direction, and service-worker offline startup.
+
+
+## 15. MEMO Professional Graphic Design Catalog (December 2026)
+
+The Studio now includes a searchable, bilingual catalog covering selection and transforms; vector drawing and shapes; raster/photo editing; typography; color and effects; layout and publishing; motion and media; AI creative workflows; export formats; and professional workflow/accessibility. Each catalog item is explicitly labeled either **Available now** or **Roadmap**. Roadmap entries are a capability map only and must not be represented as working controls until implemented and tested.
+
+The install panel explains PWA installation on Android and desktop browsers. MEMO remains a Progressive Web App; this release does not generate a native Android APK or a standalone Windows/macOS installer. Offline availability applies to cached app-shell assets and local tools; online AI, remote fonts, and external services still require internet. The drawing workspace also adds grid visibility, zoom sizing, and a true alpha-compositing eraser. Core design features still require broader manual device testing; the catalog does not imply feature parity with commercial suites.
