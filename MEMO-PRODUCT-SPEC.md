@@ -231,3 +231,8 @@ The design canvas now supports per-object opacity, solid and linear-gradient fil
 ## 17. Per-layer photo filters and blend modes
 
 Added per-object filter selection (original, grayscale, sepia, contrast, saturation, brightness, and blur) and blend modes (normal, multiply, screen, overlay, darken, lighten). These settings are applied during local canvas rendering and included in project JSON object metadata. Browser canvas support determines exact filter rendering. This is a foundational image-effects set; it does not yet provide Photoshop-grade adjustment layers, curves, masks, RAW development, or retouching tools.
+
+
+## 18. Artboards, transforms, typography and crop presets
+
+The design workspace adds artboard presets for landscape, A4 portrait/landscape, social square, story 9:16 and video 16:9. Selected objects can be rotated with a degree slider; text objects can set font family from the browser-safe set (Arial, Tahoma, Georgia, Verdana, Courier New, Times New Roman), weight and alignment. Imported images can be center-cropped to square, 4:5 or 16:9 source ratios while preserving the original embedded image data in the project. These are basic canvas transforms and crop presets: rotation handles, freeform crop handles, multi-select transforms, text wrapping, font upload, and precision typography remain future work. Rotation is rendered in the canvas; selection hit-testing is still axis-aligned and may be approximate for rotated objects. SVG export remains a simpler vector export path and does not yet guarantee parity with all canvas-only effects.
