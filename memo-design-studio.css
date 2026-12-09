@@ -9,3 +9,5 @@
 
 .mds-view-controls input[type=text]{width:min(180px,42vw);min-width:110px;border:1px solid #405963;border-radius:8px;padding:7px;background:#172932;color:#f3f5f3;font:inherit;font-size:12px}.mds-view-controls input[type=color]{width:34px;height:30px;border:0;background:transparent}.mds-actions button{white-space:nowrap}.mds-layer-row .mds-layer{font-size:12px}
 @media(max-width:620px){.mds-view-controls input[type=text]{width:100%;flex:1}.mds-view-controls input[type=color]{flex:0 0 36px}}
+
+.mds-actions button{white-space:nowrap;flex:0 0 auto}.mds-actions{overflow-x:auto;scrollbar-width:thin}.mds-layer.active{outline:2px solid #b68b3b;outline-offset:1px}
