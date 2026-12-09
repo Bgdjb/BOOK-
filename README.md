@@ -137,4 +137,4 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 
 ### MEMO Design Studio — latest editor increment
 
-Added canvas presets (A4 portrait/landscape, social square, story and video), per-object rotation, text font/weight/alignment controls, and center-crop presets for imported images (square, 4:5 and 16:9). These are local browser canvas features; see `MEMO-PRODUCT-SPEC.md` for current limitations and manual QA requirements. Service worker cache: `memo-v45`.
+Added canvas presets (A4 portrait/landscape, social square, story and video), per-object rotation, text font/weight/alignment controls, and center-crop presets for imported images (square, 4:5 and 16:9). Artboard dimensions are saved with the local project and JSON export. These are local browser canvas features; see `MEMO-PRODUCT-SPEC.md` for current limitations and manual QA requirements. Service worker cache: `memo-v45`.
