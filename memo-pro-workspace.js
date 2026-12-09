@@ -1,0 +1,109 @@
+(()=>{'use strict';
+const $=s=>document.querySelector(s), page=()=>$('#editablePage');
+const state={tab:'photoshop',selected:null,range:null,fonts:[],loaded:new Set(),favorites:new Set(JSON.parse(localStorage.getItem('memo_font_favs_v1')||'[]')),crop:{top:0,right:0,bottom:0,left:0}};
+const help={
+layers:'لوحة الطبقات تعرض الصور والأشكال والجداول ومربعات النص الموجودة في الصفحة. اضغط على اسم عنصر لتحديده ثم غيّر ترتيبه أو خصائصه.',
+crop:'قص غير إتلافي: عدّل حدود القص الأربعة. الصورة الأصلية لا تُحذف؛ يمكنك تصفير الحدود للعودة إلى الأصل.',
+filters:'التأثيرات تُطبّق على العنصر المحدد عبر CSS، وتُحفظ ضمن تنسيق الصفحة. جرّب الإعدادات ثم استخدم إعادة ضبط.',
+presets:'إعدادات جاهزة لتصحيح الصورة: أبيض وأسود، دافئ، بارد، باهت، عالي التباين. لا تغيّر ملف الصورة الأصلي.',
+blend:'يمزج العنصر مع خلفيته باستخدام أوضاع المزج المتاحة في المتصفح.',
+shadow:'يضيف ظلاً ناعماً للعنصر المحدد لإبرازه عن خلفية الصفحة.',
+wordcount:'يعرض عدد الكلمات والحروف والفقرات في الصفحة الحالية.',
+find:'ابحث عن كلمة أو عبارة داخل الصفحة الحالية. البحث لا يغيّر المحتوى.',
+replace:'استبدل عبارة بأخرى داخل الصفحة الحالية بعد تأكيدك.',
+header:'يضيف رأس صفحة قابل للتحرير في أعلى الصفحة الحالية.',
+footer:'يضيف تذييلاً قابلاً للتحرير أسفل الصفحة الحالية.',
+pagenum:'يضيف رقم الصفحة الحالية وإجمالي الصفحات وقت الإدراج.',
+toc:'ينشئ فهرساً تلقائياً من العناوين الموجودة في الصفحة الحالية.',
+footnote:'يضيف علامة حاشية سفلية مع نص الحاشية في أسفل الصفحة.',
+columns:'يقسم النص إلى عمودين أو ثلاثة أعمدة داخل الصفحة الحالية.',
+style:'يطبّق نمطاً جاهزاً على الفقرة التي يوجد فيها المؤشر.',
+table:'يطبّق نمط جدول احترافياً على الجداول الموجودة في الصفحة.',
+spell:'يفعّل أو يوقف التدقيق الإملائي المدمج في المتصفح.',
+margins:'يغيّر هوامش الصفحة الحالية دون حذف محتواها.',
+fontcatalog:'كتالوج 1000 عائلة خط. ابحث وصنّف وشاهد المعاينة. الخطوط تُحمّل عند اختيارها، لذلك يتطلب تنزيلها إنترنت أول مرة.',
+fontapply:'يطبّق الخط المختار على النص المحدد، أو على الصفحة الحالية إذا لم يوجد تحديد.',
+fontfav:'يحفظ الخط في قائمة المفضلة على هذا الجهاز.'
+};
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function preserve(){try{if(typeof capturePage==='function')capturePage()}catch{}}
+function selected(){return state.selected&&page()?.contains(state.selected)?state.selected:null}
+function setHelp(s){const h=$('#memo-pro-help');if(h)h.textContent=help[s]||'اختر أداة لقراءة شرحها.'}
+function saveRange(){const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed)state.range=s.getRangeAt(0).cloneRange()}
+function restoreRange(){if(!state.range)return false;try{const s=getSelection();s.removeAllRanges();s.addRange(state.range);return true}catch{return false}}
+function cssFont(name){let link=$('#memo-font-'+name.toLowerCase().replace(/[^a-z0-9]/g,'-'));if(link)return Promise.resolve();return new Promise(resolve=>{link=document.createElement('link');link.id='memo-font-'+name.toLowerCase().replace(/[^a-z0-9]/g,'-');link.rel='stylesheet';link.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name)+'&display=swap';link.onload=()=>resolve(true);link.onerror=()=>{link.remove();resolve(false)};document.head.append(link)})}
+function applyFont(name){cssFont(name).then(ok=>{const p=page();if(!p)return;if(restoreRange()){document.execCommand('fontName',false,name)}else{p.style.fontFamily='"'+name+'",Arial,sans-serif';if(typeof pages!=='undefined'&&pages[activePage]){pages[activePage].design={...(pages[activePage].design||{}),fontFamily:'"'+name+'",Arial,sans-serif'}}}preserve();const s=$('#memo-font-status');if(s)s.textContent=ok?'تم تحميل '+name+' وتطبيقه.':'تعذر تحميل الخط الآن؛ سيظهر خط بديل حتى يتوفر الاتصال.'})}
+function renderLayers(){const host=$('#memo-layer-list'),p=page();if(!host||!p)return;host.replaceChildren();const nodes=[...p.querySelectorAll('img,table,blockquote,aside,.memo-shape,.memo-callout,.memo-inserted-table,[contenteditable="true"]')].filter(n=>!n.closest('.memo-pro-workspace'));if(!nodes.length){host.append(el('p','memo-pro-muted','لا توجد عناصر مستقلة بعد. أضف صورة أو شكلاً أو مربع نص.'));return}nodes.forEach((n,i)=>{const b=el('button','memo-layer-row',(n.dataset.memoLayerName||n.getAttribute('alt')||n.tagName.toLowerCase())+' · '+(i+1));b.type='button';b.classList.toggle('active',n===state.selected);b.onclick=()=>{state.selected=n;n.scrollIntoView({block:'nearest',behavior:'smooth'});renderLayers();setHelp('layers')};host.append(b)})}
+function addText(html){const p=page();if(!p)return;if(!restoreRange())p.focus();document.execCommand('insertHTML',false,html);preserve();renderLayers()}
+function applyFilter(preset){const n=selected();if(!n){setHelp('layers');return}const map={bw:'grayscale(1)',warm:'sepia(.35) saturate(1.25)',cool:'hue-rotate(18deg) saturate(1.12)',fade:'contrast(.82) brightness(1.12) saturate(.72)',pop:'contrast(1.28) saturate(1.35)',vintage:'sepia(.45) contrast(1.08) saturate(.82)',none:'none'};n.style.filter=map[preset]||'none';preserve()}
+function cropApply(){const n=selected();if(!n||n.tagName!=='IMG')return;const c=state.crop;n.style.clipPath='inset('+c.top+'% '+c.right+'% '+c.bottom+'% '+c.left+'% round 2px)';n.style.maxWidth='100%';preserve()}
+function wordCount(){const p=page();if(!p)return;const t=p.innerText.trim(),words=t?t.split(/\s+/).length:0,chars=t.replace(/\s/g,'').length,paras=[...p.querySelectorAll('p')].filter(x=>x.innerText.trim()).length;const out=$('#memo-word-count');if(out)out.textContent='كلمات: '+words+' · حروف: '+chars+' · فقرات: '+paras}
+function findText(){const q=prompt('اكتب العبارة التي تريد البحث عنها:');if(!q)return;const p=page(),txt=p.innerText,idx=txt.toLowerCase().indexOf(q.toLowerCase());if(idx<0){alert('لم يتم العثور على العبارة في الصفحة الحالية.');return}const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let pos=0,node;while(node=walker.nextNode()){const end=pos+node.nodeValue.length;if(idx>=pos&&idx<end){const range=document.createRange();range.setStart(node,idx-pos);range.setEnd(node,Math.min(end,idx+q.length)-pos);const s=getSelection();s.removeAllRanges();s.addRange(range);node.parentElement.scrollIntoView({block:'center'});break}pos=end}}
+function replaceText(){const q=prompt('العبارة المطلوب استبدالها:');if(!q)return;const v=prompt('استبدالها بـ:','');if(v===null)return;const p=page();const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);let count=0;nodes.forEach(n=>{if(n.parentElement.closest('script,style'))return;const before=n.nodeValue,after=before.split(q).join(v);if(after!==before){count+=(before.length-after.length)/Math.max(1,q.length-v.length)||1;n.nodeValue=after}});preserve();wordCount();alert('تم الاستبدال في '+count+' موضع.') }
+function addHeader(){addText('<div class="memo-doc-header" contenteditable="true"><span>اسم المادة / الفصل</span><span>MEMO</span></div><p><br></p>')}
+function addFooter(){addText('<div class="memo-doc-footer" contenteditable="true"><span>مذكرة تعليمية</span><span>اكتب اسمك هنا</span></div>')}
+function addPageNumber(){const total=typeof pages!=='undefined'?pages.length:1;const num=typeof activePage!=='undefined'?activePage+1:1;addText('<div class="memo-doc-pagenum" contenteditable="true">صفحة '+num+' من '+total+'</div>')}
+function addToc(){const p=page(),hs=[...p.querySelectorAll('h1,h2,h3')];if(!hs.length){alert('أضف عناوين H1 أو H2 أو H3 أولاً.');return}const lis=hs.map(h=>'<li>'+h.textContent.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</li>').join('');addText('<nav class="memo-doc-toc" contenteditable="true"><b>فهرس المحتويات</b><ol>'+lis+'</ol></nav><p><br></p>')}
+function addFootnote(){const note=prompt('اكتب نص الحاشية السفلية:');if(!note)return;const p=page();p.focus();const num=p.querySelectorAll('.memo-footnote').length+1;addText('<sup><a href="#memo-note-'+num+'">['+num+']</a></sup>');addText('<div class="memo-footnotes"><hr><p id="memo-note-'+num+'" class="memo-footnote"><sup>'+num+'.</sup> '+note.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p></div>')}
+function addColumns(){const n=prompt('عدد الأعمدة (2 أو 3):','2');if(!['2','3'].includes(n))return;addText('<div class="memo-doc-columns" style="column-count:'+n+'"><p>اكتب النص هنا...</p></div><p><br></p>')}
+function applyStyle(v){const p=page();p.focus();if(v==='title')document.execCommand('formatBlock',false,'<h1>');else if(v==='subtitle')document.execCommand('formatBlock',false,'<h2>');else if(v==='quote')document.execCommand('formatBlock',false,'<blockquote>');else document.execCommand('formatBlock',false,'<p>');preserve()}
+function tableStyle(v){page().querySelectorAll('table').forEach(t=>{t.classList.remove('memo-table-grid','memo-table-minimal','memo-table-accent');t.classList.add(v)});preserve()}
+function margins(v){page().style.padding=v+'px';preserve()}
+function alignObject(v){const n=selected();if(!n)return;n.style.marginLeft=v==='left'?'0':v==='right'?'auto':'auto';n.style.marginRight=v==='right'?'0':v==='left'?'auto':'auto';if(v==='center')n.style.marginInline='auto';preserve()}
+function createUI(){
+ const editor=$('#view-editor');if(!editor||$('#memoProWorkspace'))return;
+ const root=el('section','memo-pro-workspace panel');root.id='memoProWorkspace';
+ const head=el('div','memo-pro-workspace-head');head.append(el('div','memo-pro-kicker','MEMO PROFESSIONAL TOOLS'),el('h3','','استوديو التحرير الاحترافي'),el('p','memo-pro-muted','ميزات إضافية للمستندات والصور والخطوط. حدّد العنصر أو النص قبل تطبيق الأدوات التي تحتاج تحديداً.'));
+ const tabs=el('div','memo-pro-workspace-tabs');
+ const panels=el('div','memo-pro-workspace-panels');
+ const addTab=(id,label)=>{const b=el('button','memo-pro-workspace-tab',label);b.type='button';b.dataset.tab=id;b.onclick=()=>showTab(id);tabs.append(b)};
+ addTab('photoshop','استوديو الصور المتقدم');addTab('word','Word المتقدم');addTab('fonts','مكتبة الخطوط 1000');
+ const ps=el('div','memo-pro-workspace-panel');ps.dataset.panel='photoshop';
+ ps.append(el('h4','','الطبقات والعناصر'),el('p','memo-pro-muted','اضغط على عنصر داخل الصفحة أو اختره من لوحة الطبقات.'));
+ const layerRow=el('div','memo-pro-split');const layers=el('div','memo-pro-subpanel');layers.append(el('b','','الطبقات'),el('div','memo-layer-list'));layers.querySelector('.memo-layer-list').id='memo-layer-list';
+ const layerActions=el('div','memo-pro-subpanel');layerActions.append(el('b','','تحريك وترتيب'));[['front','إحضار للأمام'],['back','إرسال للخلف'],['duplicate','تكرار العنصر'],['delete','حذف العنصر'],['center','توسيط'],['left','محاذاة يسار'],['right','محاذاة يمين']].forEach(([id,label])=>{const b=el('button','memo-pro-action',label);b.type='button';b.dataset.action=id;layerActions.append(b)});layerRow.append(layers,layerActions);ps.append(layerRow);
+ const filters=el('div','memo-pro-subpanel');filters.append(el('b','','مرشحات جاهزة'));const fg=el('div','memo-pro-actions');[['bw','أبيض وأسود'],['warm','دافئ'],['cool','بارد'],['fade','باهت'],['pop','ألوان قوية'],['vintage','قديم'],['none','إزالة التأثير']].forEach(([id,label])=>{const b=el('button','memo-pro-action',label);b.type='button';b.dataset.preset=id;fg.append(b)});filters.append(fg);ps.append(filters);
+ const adjustments=el('div','memo-pro-subpanel');adjustments.append(el('b','','ضبط الصورة المحددة'));const ag=el('div','memo-pro-adjust-grid');
+ [['opacity','الشفافية',0,100,100],['brightness','السطوع',40,180,100],['contrast','التباين',40,180,100],['saturation','التشبع',0,200,100],['blur','التمويه',0,12,0],['radius','استدارة الحواف',0,80,0],['cropTop','قص علوي %',0,45,0],['cropRight','قص يمين %',0,45,0],['cropBottom','قص سفلي %',0,45,0],['cropLeft','قص يسار %',0,45,0]].forEach(([id,label,min,max,val])=>{const l=el('label','memo-pro-range-label',label);const i=el('input','');i.type='range';i.min=min;i.max=max;i.value=val;i.dataset.adjust=id;l.append(i);ag.append(l)});adjustments.append(ag);const blend=el('label','memo-pro-select-label','وضع المزج');const bs=el('select','');[['normal','عادي'],['multiply','ضرب'],['screen','تفتيح'],['overlay','تراكب'],['darken','تغميق'],['lighten','تفتيح المناطق']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;bs.append(o)});bs.id='memo-blend-mode';blend.append(bs);adjustments.append(blend);const reset=el('button','memo-pro-action','إعادة ضبط كل تأثيرات العنصر');reset.type='button';reset.dataset.action='reset';adjustments.append(reset);ps.append(adjustments);
+ const word=el('div','memo-pro-workspace-panel');word.dataset.panel='word';
+ word.append(el('h4','','أدوات المستندات الاحترافية'));
+ const wg=el('div','memo-pro-actions');
+ const wordActions=[['find','بحث داخل الصفحة'],['replace','بحث واستبدال'],['wordcount','عدد الكلمات'],['header','إضافة رأس صفحة'],['footer','إضافة تذييل'],['pagenum','إضافة رقم الصفحة'],['toc','إنشاء فهرس عناوين'],['footnote','إضافة حاشية سفلية'],['columns','تقسيم أعمدة'],['spell','تشغيل التدقيق الإملائي']];
+ wordActions.forEach(([id,label])=>{const b=el('button','memo-pro-action',label);b.type='button';b.dataset.word=id;wg.append(b)});word.append(wg);
+ const wordStatus=el('div','memo-pro-status');wordStatus.id='memo-word-count';wordStatus.textContent='اضغط «عدد الكلمات» لحساب محتوى الصفحة.';word.append(wordStatus);
+ const row=el('div','memo-pro-adjust-grid');
+ const styleLabel=el('label','memo-pro-select-label','أنماط الفقرات');const styles=el('select','');[['normal','نص عادي'],['title','عنوان رئيسي'],['subtitle','عنوان فرعي'],['quote','اقتباس']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;styles.append(o)});styles.onchange=()=>applyStyle(styles.value);styleLabel.append(styles);
+ const tableLabel=el('label','memo-pro-select-label','تصميم الجدول');const tables=el('select','');[['memo-table-grid','شبكة واضحة'],['memo-table-minimal','بسيط'],['memo-table-accent','رأس ملوّن']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;tables.append(o)});tables.onchange=()=>tableStyle(tables.value);tableLabel.append(tables);
+ const marginLabel=el('label','memo-pro-select-label','هوامش الصفحة');const ms=el('select','');[['18','ضيقة'],['28','متوسطة'],['42','واسعة'],['56','واسعة جداً']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;ms.append(o)});ms.onchange=()=>margins(ms.value);marginLabel.append(ms);
+ row.append(styleLabel,tableLabel,marginLabel);word.append(row);
+ const fonts=el('div','memo-pro-workspace-panel');fonts.dataset.panel='fonts';
+ fonts.append(el('h4','','مكتبة الخطوط — 1000 عائلة'),el('p','memo-pro-muted','الكتالوج نصّي وخفيف. عند اختيار الخط يتم تحميل ملفه من Google Fonts عبر الإنترنت. الخطوط التي لا تحتوي على الحروف العربية ستستخدم خطاً بديلاً في النص العربي.'));
+ const search=el('input','memo-font-search');search.type='search';search.placeholder='ابحث باسم الخط...';search.id='memo-font-search';fonts.append(search);
+ const fbar=el('div','memo-font-filters');const cat=el('select','');cat.id='memo-font-category';['الكل','عربي','Sans / متنوع','عناوين','كتابي وزخرفي','Serif','أحادي المسافة'].forEach(x=>{const o=el('option','',x);o.value=x;cat.append(o)});const fav=el('button','memo-pro-action','المفضلة فقط');fav.type='button';fav.id='memo-font-favs-only';fbar.append(cat,fav);fonts.append(fbar);
+ const sample=el('textarea','memo-font-sample');sample.id='memo-font-sample';sample.rows=2;sample.value='بسم الله الرحمن الرحيم — MEMO Creative Studio 123';fonts.append(sample);
+ const list=el('div','memo-font-list');list.id='memo-font-list';fonts.append(list);
+ const fstatus=el('p','memo-pro-status');fstatus.id='memo-font-status';fstatus.textContent='تحميل قائمة الخطوط...';fonts.append(fstatus);
+ const apply=el('button','memo-pro-action primary','تطبيق الخط على النص المحدد أو الصفحة');apply.type='button';apply.id='memo-font-apply';fonts.append(apply);
+ panels.append(ps,word,fonts);
+ const guide=el('div','memo-pro-help');guide.id='memo-pro-help';guide.textContent='اختر أي أداة لعرض شرح استخدامها هنا.';
+ root.append(head,tabs,panels,guide);
+ const old=$('#memoProSuite');(old||editor.querySelector('.editor-toolbar'))?.insertAdjacentElement('afterend',root);
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-preset],[data-word]');if(!b)return;const id=b.dataset.action||b.dataset.preset||b.dataset.word;setHelp(id);if(b.dataset.preset){applyFilter(b.dataset.preset);return}if(b.dataset.action){const n=selected();if(['front','back','duplicate','delete','reset','center','left','right'].includes(id)&&!n){alert('حدد عنصراً أولاً.');return}if(id==='front')n.parentNode.append(n);if(id==='back')n.parentNode.insertBefore(n,n.parentNode.firstChild);if(id==='duplicate'){const c=n.cloneNode(true);n.after(c);state.selected=c}if(id==='delete'){n.remove();state.selected=null}if(id==='reset'){n.removeAttribute('style');n.style.clipPath='';state.crop={top:0,right:0,bottom:0,left:0}}if(['center','left','right'].includes(id))alignObject(id);preserve();renderLayers();return}if(b.dataset.word){if(id==='find')findText();if(id==='replace')replaceText();if(id==='wordcount')wordCount();if(id==='header')addHeader();if(id==='footer')addFooter();if(id==='pagenum')addPageNumber();if(id==='toc')addToc();if(id==='footnote')addFootnote();if(id==='columns')addColumns();if(id==='spell'){const p=page();p.spellcheck=!p.spellcheck;b.textContent=p.spellcheck?'إيقاف التدقيق الإملائي':'تشغيل التدقيق الإملائي';p.focus()}wordCount();return}});
+ root.addEventListener('input',e=>{const id=e.target.dataset.adjust;if(!id)return;const n=selected();if(!n){setHelp('layers');return}const v=+e.target.value;if(id==='opacity')n.style.opacity=v/100;if(id==='brightness'||id==='contrast'||id==='saturation'||id==='blur'){const d=n.dataset.memoFx?JSON.parse(n.dataset.memoFx):{brightness:100,contrast:100,saturation:100,blur:0};d[id]=v;n.dataset.memoFx=JSON.stringify(d);n.style.filter='brightness('+d.brightness+'%) contrast('+d.contrast+'%) saturate('+d.saturation+'%) blur('+d.blur+'px)'}if(id==='radius')n.style.borderRadius=v+'px';if(id.startsWith('crop')){const k=id.slice(4).toLowerCase();state.crop[k]=v;cropApply()}preserve()});
+ $('#memo-blend-mode').addEventListener('change',e=>{const n=selected();if(n)n.style.mixBlendMode=e.target.value;preserve()});
+ search.addEventListener('input',renderFontList);cat.addEventListener('change',renderFontList);fav.addEventListener('click',()=>{fav.classList.toggle('active');renderFontList()});
+ sample.addEventListener('input',()=>list.querySelectorAll('.memo-font-card-sample').forEach(n=>n.textContent=sample.value));
+ apply.addEventListener('click',()=>{const chosen=$('#memo-font-list .memo-font-card.active');if(!chosen){alert('اختر خطاً من القائمة أولاً.');return}applyFont(chosen.dataset.font)});
+ editor.addEventListener('mouseup',saveRange);editor.addEventListener('keyup',saveRange);editor.addEventListener('click',e=>{const n=e.target.closest('#editablePage img,#editablePage table,#editablePage blockquote,#editablePage aside,#editablePage .memo-shape,#editablePage .memo-callout,#editablePage [contenteditable="true"]');if(n&&!n.closest('.memo-pro-workspace')){state.selected=n;renderLayers()}});
+ editor.addEventListener('input',wordCount);
+ const blendCss=$('#memo-blend-mode');if(blendCss)blendCss.value='normal';
+ loadFonts();
+ showTab('photoshop');
+}
+function showTab(id){state.tab=id;$('#memoProWorkspace')?.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));$('#memoProWorkspace')?.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==id);if(id==='photoshop')renderLayers();if(id==='word')wordCount()}
+async function loadFonts(){const status=$('#memo-font-status');try{const r=await fetch('./font-catalog-1000.json');if(!r.ok)throw Error('catalog unavailable');const d=await r.json();state.fonts=d.fonts||[];if(status)status.textContent='تم تحميل '+state.fonts.length+' عائلة خط من الكتالوج.';renderFontList()}catch(e){if(status)status.textContent='تعذر تحميل كتالوج الخطوط. تحقق من الاتصال ثم أعد تحميل الصفحة.'}}
+function renderFontList(){const host=$('#memo-font-list');if(!host)return;const q=$('#memo-font-search').value.trim().toLowerCase(),c=$('#memo-font-category').value,only=$('#memo-font-favs-only').classList.contains('active');host.replaceChildren();const filtered=state.fonts.filter(f=>(!q||f.name.toLowerCase().includes(q)||f.slug.includes(q))&&(c==='الكل'||f.category===c)&&(!only||state.favorites.has(f.id)));filtered.slice(0,180).forEach(f=>{const b=el('button','memo-font-card');b.type='button';b.dataset.font=f.name;b.classList.toggle('active',host.querySelector('.active')?.dataset.font===f.name);const name=el('b','',f.name),sample=el('span','memo-font-card-sample',$('#memo-font-sample')?.value||'MEMO — عينة الخط');sample.style.fontFamily='"'+f.name+'",sans-serif';b.append(name,sample,el('small','',f.category+' · Google Fonts'));b.onclick=()=>{host.querySelectorAll('.memo-font-card').forEach(x=>x.classList.remove('active'));b.classList.add('active');saveRange()};const star=el('span','memo-font-star',state.favorites.has(f.id)?'★':'☆');star.title='إضافة أو إزالة من المفضلة';star.onclick=e=>{e.stopPropagation();if(state.favorites.has(f.id))state.favorites.delete(f.id);else state.favorites.add(f.id);localStorage.setItem('memo_font_favs_v1',JSON.stringify([...state.favorites]));renderFontList()};b.append(star);host.append(b)});if(!filtered.length)host.append(el('p','memo-pro-muted','لا توجد نتائج مطابقة.'));if(filtered.length>180)host.append(el('p','memo-pro-muted','تظهر أول 180 نتيجة؛ استخدم البحث لتضييق القائمة.'))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(createUI,500));else setTimeout(createUI,500);
+document.addEventListener('click',e=>{if(e.target.closest('[data-view="editor"]'))setTimeout(()=>{if(!$('#memoProWorkspace'))createUI()},450)});
+window.addEventListener('book-studio-ready',()=>setTimeout(createUI,450));
+})();

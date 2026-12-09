@@ -1,0 +1,30 @@
+{
+  "name": "MEMO — Create • Design • Learn",
+  "short_name": "MEMO",
+  "description": "استوديو عربي ذكي لإنشاء الكتب والمذكرات والتصميم والتعلّم",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg?v=4",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "design",
+    "productivity",
+    "education"
+  ]
+}
