@@ -6,3 +6,6 @@
 .mds-setting select{max-width:140px;min-width:92px;border:1px solid #405963;border-radius:8px;padding:7px;background:#172932;color:#f3f5f3;font:inherit;font-size:11px}
 
 .mds-setting select,.mds-view-controls select{max-width:170px;min-width:110px;border:1px solid #405963;border-radius:8px;padding:7px;background:#172932;color:#f3f5f3;font:inherit;font-size:11px}.mds-view-controls select{max-width:190px}.mds-view-controls button{white-space:nowrap}@media(max-width:620px){.mds-setting select{max-width:100%;min-width:0;flex:1}.mds-setting{min-width:130px}}
+
+.mds-view-controls input[type=text]{width:min(180px,42vw);min-width:110px;border:1px solid #405963;border-radius:8px;padding:7px;background:#172932;color:#f3f5f3;font:inherit;font-size:12px}.mds-view-controls input[type=color]{width:34px;height:30px;border:0;background:transparent}.mds-actions button{white-space:nowrap}.mds-layer-row .mds-layer{font-size:12px}
+@media(max-width:620px){.mds-view-controls input[type=text]{width:100%;flex:1}.mds-view-controls input[type=color]{flex:0 0 36px}}
