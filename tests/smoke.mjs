@@ -192,3 +192,7 @@ const designStudioArrange = read('memo-design-studio.js');
 for (const feature of ['distribute-h','distribute-v',"a==='align-left'",'const bounds=o=>',"e.key==='ArrowLeft'",'e.shiftKey?10:1']) check(designStudioArrange.includes(feature), 'Design studio missing arrangement feature: ' + feature);
 check(designStudioArrange.includes('selectedIndices.size?[...selectedIndices]:[selected]'), 'Arrangement tools do not support multi-selection');
 check(sw.includes('memo-v50'), 'Arrangement cache version was not bumped');
+
+const motionStudio = read('memo-design-studio.js');
+for (const feature of ['async function exportWebM()', 'canvas.captureStream(24)', 'MediaRecorder', 'video/webm', "a==='webm'", "webm:lang==='ar'"]) check(motionStudio.includes(feature), 'Motion export missing feature: ' + feature);
+check(sw.includes('memo-v51'), 'WebM export cache version was not bumped');
