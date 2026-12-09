@@ -269,3 +269,13 @@ This is a foundational grouping implementation, not yet a full nested group hier
 - Arrangement actions are undoable and work on multi-selection.
 
 Limitations: distribution currently uses each object's rectangular width/height estimate, not rotated visual bounds; there is no smart snapping, guides-based alignment, or nested group transformation yet.
+
+
+## 19. Motion export — December 9, 2026
+
+- Added browser-native WebM export from the saved frame sequence using Canvas captureStream and MediaRecorder.
+- Frames are shown in sequence at 700 ms per frame; output is recorded at 24 fps with VP9/VP8/WebM MIME fallback where supported.
+- The user's current layer selection is restored after export.
+- Browser support is feature-detected; unsupported browsers receive an explanation instead of a false success state.
+
+Limitations: this is frame-based animation, not a keyframe/tween engine. Timing is currently fixed, there are no audio tracks or transition interpolation, and export depends on browser MediaRecorder support.
