@@ -11,3 +11,5 @@
 @media(max-width:620px){.mds-view-controls input[type=text]{width:100%;flex:1}.mds-view-controls input[type=color]{flex:0 0 36px}}
 
 .mds-actions button{white-space:nowrap;flex:0 0 auto}.mds-actions{overflow-x:auto;scrollbar-width:thin}.mds-layer.active{outline:2px solid #b68b3b;outline-offset:1px}
+
+.mds-actions [data-act="webm"]{border-color:#b68b3b;background:linear-gradient(135deg,rgba(182,139,59,.18),rgba(182,139,59,.06))}
