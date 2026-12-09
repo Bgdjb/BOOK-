@@ -248,3 +248,14 @@ The design workspace now also supports:
 - Project JSON version 2 includes artboard name, background color, transparency setting, dimensions, objects, and frames. Older projects without these fields continue to load with defaults.
 
 These additions remain browser-based. They do not add PSD/AI compatibility, vector path node editing, group/multi-select, masks, professional color management, or video/GIF export. Browser testing on Android and desktop is still required, especially for large canvas exports and storage limits.
+
+
+## 17. Multi-selection and layer grouping — December 9, 2026
+
+- Ctrl/Cmd-click on canvas objects or layer rows to build a multi-selection.
+- Dragging a multi-selection moves its selected objects together.
+- Group selected layers assigns a shared group identifier; Ungroup removes the identifier.
+- Duplicate and Delete operate on the current multi-selection. Deletion is blocked if any selected layer is locked.
+- Group membership is stored with the project because it is part of each object's data.
+
+This is a foundational grouping implementation, not yet a full nested group hierarchy or independent group transform system. Group-aware selection from a single click, nested groups, multi-object resize/rotate, and distribute tools remain future work.
