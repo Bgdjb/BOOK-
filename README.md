@@ -109,3 +109,10 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 - Added Word-inspired tools for page search and replace, word/character/paragraph count, editable headers/footers, static page-number labels, heading-based TOC for the current page, footnotes, columns, browser spellcheck, paragraph styles, table styles, and page margins.
 - Added a 1000-family font metadata catalog with search, categories, preview, favorites, and on-demand Google Fonts CSS loading. Font binaries are not bundled; first-time download requires internet, and only a subset of the catalog is marked as Arabic-supporting.
 - Added MEMO-PRODUCT-SPEC.md as a detailed current-state brief and AI review checklist. It explicitly separates current capabilities from limitations and roadmap items.
+
+
+## MEMO Design Studio — December 2026
+- Added an offline-first local drawing workspace: pen, eraser, line, rectangle, ellipse, text, numbering, image import, object selection/movement, flat layer list, duplicate/delete/front/back, undo/redo.
+- Added local photo-to-sketch conversion, JSON project save/open via IndexedDB, PNG export, basic SVG export, frame snapshots and simple motion preview.
+- Added Arabic/English workspace language toggle with RTL/LTR direction and translated primary shell labels.
+- Core drawing/editing runs locally after the PWA shell is cached. AI features still require a connection. SVG export currently excludes raster images; animation export is not implemented.
