@@ -178,3 +178,8 @@ check(html.includes('id="installBtn"') && !html.includes('id="installBtn" class=
 check(read('app.js').includes('beforeinstallprompt') && read('app.js').includes('appinstalled') && read('app.js').includes('Add to Home Screen') && read('app.js').includes('Install app'), 'PWA install prompt and manual install guidance are missing');
 check(read('styles.css').includes('.memo-install-overlay') && read('styles.css').includes('.memo-install-card'), 'PWA install help dialog styling missing');
 check(JSON.parse(read('manifest.webmanifest')).display_override.includes('standalone'), 'PWA standalone display mode missing');
+
+const designStudio = read('memo-design-studio.js');
+for (const feature of ['backgroundColor','transparentBackground','mdsArtboardName','mdsBackground','mdsTransparent','mdsJpgQuality','image/jpeg','safeName','Rename layer']) check(designStudio.includes(feature), 'Design studio missing feature: ' + feature);
+check(designStudio.includes("version:2,width:canvas.width,height:canvas.height,artboardName"), 'Design project export does not persist artboard settings');
+check(sw.includes('memo-v48'), 'Design studio cache version was not bumped');
