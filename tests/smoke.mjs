@@ -196,3 +196,7 @@ check(sw.includes('memo-v50'), 'Arrangement cache version was not bumped');
 const motionStudio = read('memo-design-studio.js');
 for (const feature of ['async function exportWebM()', 'canvas.captureStream(24)', 'MediaRecorder', 'video/webm', "a==='webm'", "webm:lang==='ar'"]) check(motionStudio.includes(feature), 'Motion export missing feature: ' + feature);
 check(sw.includes('memo-v51'), 'WebM export cache version was not bumped');
+
+const snapStudio = read('memo-design-studio.js');
+check(snapStudio.includes('id="mdsSnap"') && snapStudio.includes('SNAP_SIZE=40') && snapStudio.includes('snapValue(anchor.x+dx)'), 'Grid snapping control or multi-selection snapping is missing');
+check(read('sw.js').includes('memo-v52'), 'Grid snapping release did not bump the service-worker cache');
