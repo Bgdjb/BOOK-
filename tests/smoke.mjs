@@ -160,3 +160,6 @@ check(html.includes('memo-design-catalog.js') && html.includes('memo-design-cata
 check(sw.includes('memo-design-catalog.js') && sw.includes('memo-design-catalog.css') && sw.includes('memo-v41'), 'Professional design catalog is not cached in PWA shell');
 for (const feature of ['التحديد والتحويل','الرسم المتجهي والأشكال','تحرير الصور والفوتوشوب','النصوص والطباعة','الألوان والتأثيرات','التخطيط والصفحات','التحريك والوسائط','الذكاء الاصطناعي','التصدير والملفات','إمكانية الوصول','قيد التطوير','نزّل MEMO']) check(read('memo-design-catalog.js').includes(feature), 'Professional design catalog missing section/feature: '+feature);
 check(read('memo-design-studio.js').includes('destination-out') && read('memo-design-studio.js').includes('mdsGrid') && read('memo-design-studio.js').includes('mdsZoom'), 'Design canvas eraser, grid, or zoom improvement missing');
+
+check(['triangle','arrow','polygon','eyedropper','nearHandle','dblclick','keydown','destination-out'].every(x=>read('memo-design-studio.js').includes(x)), 'Advanced drawing, resize, eyedropper, or keyboard shortcuts missing');
+check(read('memo-design-studio.js').includes('snapshot();const scale=Math.min(760/im.width'), 'Image imports are not undoable');
