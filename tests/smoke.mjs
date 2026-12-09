@@ -149,3 +149,8 @@ const fontCatalog=JSON.parse(read('font-catalog-1000.json'));
 check(fontCatalog.count===1000 && fontCatalog.fonts.length===1000, 'Font catalog must contain exactly 1000 family entries');
 for (const feature of ['استوديو الصور المتقدم','Word المتقدم','مكتبة الخطوط — 1000 عائلة','memo-layer-list','cropApply','applyFilter','findText','replaceText','addToc','addFootnote','memo-font-favs-only','Google Fonts']) check(read('memo-pro-workspace.js').includes(feature), 'MEMO Pro workspace feature missing: '+feature);
 check(sw.includes('memo-v39'), 'Service worker cache version was not bumped for MEMO Pro workspace');
+
+
+check(html.includes('memo-design-studio.js') && html.includes('memo-design-studio.css'), 'MEMO Design Studio assets are not linked');
+check(sw.includes('memo-design-studio.js') && sw.includes('memo-design-studio.css') && sw.includes('memo-v40'), 'MEMO Design Studio is not cached offline in the new shell');
+for (const feature of ['makeSketch','mdsCanvas','mdsAddFrame','mdsPlay','data-act','download(blob','indexedDB.open','Export SVG']) check(read('memo-design-studio.js').includes(feature), 'MEMO Design Studio missing capability: '+feature);
