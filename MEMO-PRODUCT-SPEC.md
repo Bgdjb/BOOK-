@@ -236,3 +236,15 @@ Added per-object filter selection (original, grayscale, sepia, contrast, saturat
 ## 18. Artboards, transforms, typography and crop presets
 
 The design workspace adds artboard presets for landscape, A4 portrait/landscape, social square, story 9:16 and video 16:9. Selected objects can be rotated with a degree slider; text objects can set font family from the browser-safe set (Arial, Tahoma, Georgia, Verdana, Courier New, Times New Roman), weight and alignment. Imported images can be center-cropped to square, 4:5 or 16:9 source ratios while preserving the original embedded image data in the project. Artboard width and height are included in the local IndexedDB project record and exported JSON project, so reopening a project restores its canvas dimensions. These are basic canvas transforms and crop presets: rotation handles, freeform crop handles, multi-select transforms, text wrapping, font upload, and precision typography remain future work. Rotation is rendered in the canvas; selection hit-testing is still axis-aligned and may be approximate for rotated objects. SVG export remains a simpler vector export path and does not yet guarantee parity with all canvas-only effects.
+
+
+## 16. Design Studio improvements — December 9, 2026
+
+The design workspace now also supports:
+- Named artboards (up to 60 characters), persisted with the local project and JSON backup.
+- Custom artboard background color and transparent-background mode. PNG export preserves transparency when enabled; JPG export composites onto the selected background because JPEG has no alpha channel.
+- JPG export with a user-adjustable quality setting (40–100%).
+- User-renamable layers; layer names are preserved in the project data.
+- Project JSON version 2 includes artboard name, background color, transparency setting, dimensions, objects, and frames. Older projects without these fields continue to load with defaults.
+
+These additions remain browser-based. They do not add PSD/AI compatibility, vector path node editing, group/multi-select, masks, professional color management, or video/GIF export. Browser testing on Android and desktop is still required, especially for large canvas exports and storage limits.
