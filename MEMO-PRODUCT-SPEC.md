@@ -279,3 +279,11 @@ Limitations: distribution currently uses each object's rectangular width/height 
 - Browser support is feature-detected; unsupported browsers receive an explanation instead of a false success state.
 
 Limitations: this is frame-based animation, not a keyframe/tween engine. Timing is currently fixed, there are no audio tracks or transition interpolation, and export depends on browser MediaRecorder support.
+
+
+## 20. Grid snapping — December 9, 2026
+
+- Added an optional Snap to Grid toggle alongside the visible grid control.
+- With snapping enabled, single-object movement aligns its origin to the 40-canvas-unit grid; multi-selection movement snaps the anchor and preserves relative spacing among selected objects.
+- Resize dimensions also snap to the same grid. Snapping is opt-in and does not change existing projects or saved object data.
+- This is grid snapping, not smart object-to-object snapping or temporary alignment guides. Rotation-aware bounds are not used.
