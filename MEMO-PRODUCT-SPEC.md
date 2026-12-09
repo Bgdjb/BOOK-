@@ -226,3 +226,8 @@ The install panel explains PWA installation on Android and desktop browsers. MEM
 ## 16. Layer and fill editing increment (December 2026)
 
 The design canvas now supports per-object opacity, solid and linear-gradient fills for rectangle and ellipse shapes, per-layer visibility toggles, per-layer lock toggles, and alignment of a selected object to the left/center/right of the artboard. Layer visibility and lock metadata are stored with the project; locked items are excluded from direct canvas hit-selection and can be unlocked from the layer list. These are foundational 2D canvas tools, not a replacement for Photoshop's non-destructive layer effects, masks, or multi-object alignment engine.
+
+
+## 17. Per-layer photo filters and blend modes
+
+Added per-object filter selection (original, grayscale, sepia, contrast, saturation, brightness, and blur) and blend modes (normal, multiply, screen, overlay, darken, lighten). These settings are applied during local canvas rendering and included in project JSON object metadata. Browser canvas support determines exact filter rendering. This is a foundational image-effects set; it does not yet provide Photoshop-grade adjustment layers, curves, masks, RAW development, or retouching tools.
