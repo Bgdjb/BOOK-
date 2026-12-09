@@ -128,3 +128,8 @@ Files and projects are stored in the browser's IndexedDB on the current device. 
 ### Layer editing increment
 - Added per-layer visibility and locking controls, object opacity, solid/linear gradient fills, and selected-object alignment to the canvas.
 - Layer visibility/lock settings are stored with project data. Advanced masks, multi-selection transforms, and PSD compatibility remain future work.
+
+
+### Photo effects
+- Added local per-layer photo filters (B&W, sepia, contrast, vivid, brightness, blur) and blend modes (multiply, screen, overlay, darken, lighten).
+- Effects are rendered in the canvas and saved with the project; advanced adjustment layers, masks, RAW and retouch tools remain future work.
