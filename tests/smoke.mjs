@@ -165,3 +165,5 @@ check(['triangle','arrow','polygon','eyedropper','nearHandle','dblclick','keydow
 check(read('memo-design-studio.js').includes('snapshot();const scale=Math.min(760/im.width'), 'Image imports are not undoable');
 
 check(['mdsFill','mdsGradient','mds-layer-mini','visible','locked','align-center','createLinearGradient','memoGradient'].every(x=>read('memo-design-studio.js').includes(x)), 'MEMO layers, gradient fills, or alignment tools missing');
+
+check(read('memo-design-studio.js').includes("o.type==='triangle'||o.type==='polygon'") && read('memo-design-studio.js').includes("o.type==='arrow'"), 'Canvas does not render triangle, polygon, or arrow objects');
