@@ -10,7 +10,7 @@ self.addEventListener('fetch',event=>{
     const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('memo-share-inbox',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('items'))q.result.createObjectStore('items',{keyPath:'id',autoIncrement:true})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
     await new Promise((resolve,reject)=>{const q=db.transaction('items','readwrite').objectStore('items').add(payload);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});
     return Response.redirect(new URL('./?shared=1',self.registration.scope),303);
-   }catch(error){console.error('MEMO share target failed',error);return Response.redirect(new URL('./?share-error=1',self.registration.scope),303)}
+   }catch(error){console.error('Universal share target failed',error);return Response.redirect(new URL('./?share-error=1',self.registration.scope),303)}
   })());
  }
 });
